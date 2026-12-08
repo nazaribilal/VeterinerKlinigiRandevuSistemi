@@ -1,0 +1,102 @@
+## .NET / ASP.NET Core & Visual Studio
+# Build çıktıları
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+publish/
+out/
+
+# Visual Studio önbellek ve kullanıcı dosyaları
+.vs/
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.sln.iml
+*.dbmdl
+*.dbproj.schemaview
+*.jfm
+*.pfx
+*.publishsettings
+*.pubxml
+*.pubxml.user
+*.Publish.xml
+*.azurePubxml
+*.publishproj
+*.tmp
+*.cache
+*.log
+
+# NuGet ve paket dosyaları
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+
+# Test ve kod kapsamı çıktıları
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+TestResults/
+BenchmarkDotNet.Artifacts/
+
+# Yerel gizli ayarlar ve ortam değişkenleri
+# (Not: appsettings.json takip edilir; gizli bilgiler .NET User Secrets ile yönetilir)
+appsettings.[Ll]ocal.json
+appsettings.*.[Ll]ocal.json
+secrets.json
+*.secrets.json
+.env
+.env.local
+.env.*.local
+
+# Yerel veritabanı ve yedek dosyaları
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Geliştirme ortamları (Antigravity, VS Code, Rider vb.)
+.antigravity/
+.gemini/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Ön yüz / Node araçları (kullanılması durumunda)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
