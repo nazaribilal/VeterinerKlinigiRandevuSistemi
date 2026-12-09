@@ -1,0 +1,132 @@
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<section class="hero-card p-4 p-md-5 mb-5 shadow-sm">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="status-pill mb-3">ASP.NET Core MVC &middot; .NET 10</span>
+            <h1 class="display-6 fw-bold mb-3">
+                Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+            </h1>
+            <p class="lead text-secondary mb-4">
+                Evcil hayvanlarınızın muayene, aşı takvimi, tedavi geçmişi ve klinik randevularını
+                tek bir platform üzerinden düzenli, hızlı ve güvenli biçimde yönetin.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="#ozellikler" class="btn btn-teal px-4 py-2">Sistem Özellikleri</a>
+                <a asp-controller="Home" asp-action="Privacy" class="btn btn-outline-secondary px-4 py-2">Gizlilik ve Güvenlik</a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="bg-white border rounded-4 p-4 shadow-sm">
+                <h2 class="h6 text-uppercase text-teal fw-bold mb-3">Proje Durumu</h2>
+                <ul class="list-unstyled mb-0 small text-secondary d-grid gap-2">
+                    <li class="d-flex justify-content-between border-bottom pb-2">
+                        <span>Altyapı</span>
+                        <strong class="text-dark">ASP.NET Core MVC (.NET 10)</strong>
+                    </li>
+                    <li class="d-flex justify-content-between border-bottom pb-2">
+                        <span>Arayüz</span>
+                        <strong class="text-dark">Bootstrap 5 (Mobil Uyumlu)</strong>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <span>Planlanan Veritabanı</span>
+                        <strong class="text-dark">SQL Server 2025 Express</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="ozellikler" class="mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Planlanan Sistem Modülleri</h2>
+            <p class="text-secondary mb-0">
+                Uygulama, klinik süreçlerinin tamamını kapsayacak şekilde aşamalı olarak geliştirilmektedir.
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 feature-card bg-white">
+                <div class="card-body p-4">
+                    <div class="feature-icon mb-3">01</div>
+                    <h3 class="h5 fw-semibold mb-2">Klinik ve Hizmet Yönetimi</h3>
+                    <p class="text-secondary small mb-0">
+                        Muayene, aşı, kısırlaştırma, diş temizliği ve bakım hizmetlerinin süre ve ücret
+                        bilgileriyle tanımlanması.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 feature-card bg-white">
+                <div class="card-body p-4">
+                    <div class="feature-icon mb-3">02</div>
+                    <h3 class="h5 fw-semibold mb-2">Veteriner Hekim Planlaması</h3>
+                    <p class="text-secondary small mb-0">
+                        Hekimlerin uzmanlık alanları, verebildiği hizmetler ve çalışma saatlerine göre
+                        müsaitlik yönetimi.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 feature-card bg-white">
+                <div class="card-body p-4">
+                    <div class="feature-icon mb-3">03</div>
+                    <h3 class="h5 fw-semibold mb-2">Evcil Hayvan ve Aşı Takibi</h3>
+                    <p class="text-secondary small mb-0">
+                        Hayvan sahiplerine ait hasta profilleri, geçmiş ve yaklaşan aşı tarihleri ile
+                        hekim muayene notlarının kaydı.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 feature-card bg-white">
+                <div class="card-body p-4">
+                    <div class="feature-icon mb-3">04</div>
+                    <h3 class="h5 fw-semibold mb-2">Randevu ve Çakışma Kontrolü</h3>
+                    <p class="text-secondary small mb-0">
+                        Hizmet süresini dikkate alan çakışma kontrolü, randevu oluşturma ve
+                        Admin/Veteriner onay süreci.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 feature-card bg-white">
+                <div class="card-body p-4">
+                    <div class="feature-icon mb-3">05</div>
+                    <h3 class="h5 fw-semibold mb-2">REST API ve Raporlama</h3>
+                    <p class="text-secondary small mb-0">
+                        LINQ filtrelemeli API uçları, DTO tabanlı veri aktarımı ve klinik performans
+                        raporları.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 feature-card bg-white">
+                <div class="card-body p-4">
+                    <div class="feature-icon mb-3">06</div>
+                    <h3 class="h5 fw-semibold mb-2">Yapay Zekâ (MCP) Desteği</h3>
+                    <p class="text-secondary small mb-0">
+                        Model Context Protocol (MCP) sunucusu aracılığıyla uygun saat sorgulama, aşı
+                        takvimi görüntüleme ve randevu oluşturma.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

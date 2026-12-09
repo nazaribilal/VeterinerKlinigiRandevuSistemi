@@ -1,0 +1,23 @@
+/* Layout bileşenine özel stiller */
+
+.navbar-brand {
+    letter-spacing: -0.01em;
+}
+
+.brand-badge {
+    width: 34px;
+    height: 34px;
+    background-color: #ccfbf1;
+    color: #0f766e;
+}
+
+.nav-link {
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.85rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover {
+    background-color: #f0fdfa;
+    color: #0f766e !important;
+}

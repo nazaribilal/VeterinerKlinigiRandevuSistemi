@@ -1,0 +1,22 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+
+<div class="card border-danger-subtle shadow-sm rounded-4">
+    <div class="card-body p-4 p-md-5">
+        <h1 class="h3 text-danger fw-bold mb-2">Bir Hata Oluştu</h1>
+        <p class="text-secondary mb-3">
+            İsteğiniz işlenirken beklenmeyen bir hata meydana geldi. Lütfen daha sonra tekrar deneyin.
+        </p>
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="small text-muted mb-3">
+                <strong>İstek Kimliği (Request ID):</strong> <code>@Model.RequestId</code>
+            </p>
+        }
+
+        <a asp-controller="Home" asp-action="Index" class="btn btn-teal">Ana Sayfaya Dön</a>
+    </div>
+</div>
