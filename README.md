@@ -35,10 +35,4 @@ hedeflenmektedir.
 - **Sürüm Kontrolü:** Git & GitHub
 - **Geliştirme Ortamı:** Visual Studio / Antigravity
 
-## Güvenlik ve Gizli Bilgiler
 
-- Gerçek veritabanı şifreleri, API anahtarları, token'lar veya diğer gizli bilgiler GitHub deposuna kesinlikle gönderilmez.
-- ASP.NET Core geliştirme ortamında hassas yapılandırma ayarları **.NET User Secrets** kullanılarak yerel olarak saklanır.
-- Üretim ortamında gizli bilgiler **ortam değişkenleri (Environment Variables)** veya güvenli bir **secret yönetim sistemi** üzerinden yönetilir.
-- Gerçek şifreler veya gizli bilgiler `appsettings.json`, `appsettings.Development.json`, kaynak kodları veya `README.md` içerisine yazılmaz.
-- `appsettings.json` dosyasında yalnızca gizli bilgi içermeyen genel veya örnek ayarlar bulundurulur.
