@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using VeterinerKlinigiRandevuSistemi.Models.Identity;
 
 namespace VeterinerKlinigiRandevuSistemi.Models.Entities;
 
@@ -43,5 +44,6 @@ public class EvcilHayvanSahibi
     [NotMapped]
     public string AdSoyad => $"{Ad} {Soyad}";
 
+    public ApplicationUser? Kullanici { get; set; }
     public ICollection<EvcilHayvan> EvcilHayvanlar { get; set; } = new List<EvcilHayvan>();
 }

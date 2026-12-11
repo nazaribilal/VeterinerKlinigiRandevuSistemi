@@ -1,0 +1,21 @@
+@model PanelOzetViewModel
+@{
+    ViewData["Title"] = "Hesap Özetim";
+}
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4 p-md-5">
+        <span class="status-pill mb-2">Hesap Bilgileri</span>
+        <h1 class="h3 fw-bold mb-3">@Model.AdSoyad</h1>
+        <dl class="row mb-0 small">
+            <dt class="col-sm-3 text-secondary">E-posta</dt>
+            <dd class="col-sm-9">@Model.Eposta</dd>
+            <dt class="col-sm-3 text-secondary">Roller</dt>
+            <dd class="col-sm-9">@string.Join(", ", Model.Roller)</dd>
+            <dt class="col-sm-3 text-secondary">Sahip Profili</dt>
+            <dd class="col-sm-9">@(Model.EvcilHayvanSahibiId.HasValue ? $"Bağlı (#{Model.EvcilHayvanSahibiId.Value})" : "Yok")</dd>
+            <dt class="col-sm-3 text-secondary">Veteriner Profili</dt>
+            <dd class="col-sm-9">@(Model.VeterinerId.HasValue ? $"Bağlı (#{Model.VeterinerId.Value})" : "Yok")</dd>
+        </dl>
+    </div>
+</div>

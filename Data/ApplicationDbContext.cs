@@ -1,10 +1,12 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigiRandevuSistemi.Models.Entities;
 using VeterinerKlinigiRandevuSistemi.Models.Enums;
+using VeterinerKlinigiRandevuSistemi.Models.Identity;
 
 namespace VeterinerKlinigiRandevuSistemi.Data;
 
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
@@ -28,6 +30,7 @@ public class ApplicationDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        ConfigureApplicationUser(modelBuilder);
         ConfigureKlinik(modelBuilder);
         ConfigureHizmet(modelBuilder);
         ConfigureVeteriner(modelBuilder);
@@ -40,6 +43,18 @@ public class ApplicationDbContext : DbContext
         ConfigureAsiKaydi(modelBuilder);
         ConfigureRandevu(modelBuilder);
         ConfigureMuayeneNotu(modelBuilder);
+    }
+
+    private static void ConfigureApplicationUser(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ApplicationUser>(entity =>
+        {
+            entity.Property(u => u.Ad).IsRequired().HasMaxLength(80);
+            entity.Property(u => u.Soyad).IsRequired().HasMaxLength(80);
+            entity.Property(u => u.OlusturulmaTarihi)
+                .HasColumnType("datetime2(0)")
+                .HasDefaultValueSql("SYSUTCDATETIME()");
+        });
     }
 
     private static void ConfigureKlinik(ModelBuilder modelBuilder)
@@ -124,6 +139,11 @@ public class ApplicationDbContext : DbContext
             entity.HasOne(v => v.Klinik)
                 .WithMany(k => k.Veterinerler)
                 .HasForeignKey(v => v.KlinikId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(v => v.Kullanici)
+                .WithOne(u => u.Veteriner)
+                .HasForeignKey<Veteriner>(v => v.KullaniciId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }
@@ -230,6 +250,11 @@ public class ApplicationDbContext : DbContext
             entity.HasIndex(s => s.KullaniciId)
                 .IsUnique()
                 .HasFilter("[KullaniciId] IS NOT NULL");
+
+            entity.HasOne(s => s.Kullanici)
+                .WithOne(u => u.EvcilHayvanSahibi)
+                .HasForeignKey<EvcilHayvanSahibi>(s => s.KullaniciId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 

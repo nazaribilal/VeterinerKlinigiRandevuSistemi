@@ -1,0 +1,33 @@
+@model PanelOzetViewModel
+@{
+    ViewData["Title"] = "Üye Paneli";
+}
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4 p-md-5">
+        <span class="status-pill mb-2">Yetki: Üye</span>
+        <h1 class="h3 fw-bold mb-2">Üye Paneli</h1>
+        <p class="text-secondary mb-4">
+            Hoş geldiniz, <strong>@Model.AdSoyad</strong> (@Model.Eposta).
+        </p>
+
+        <div class="border rounded-3 p-3 bg-light small text-secondary mb-3">
+            <div><strong>Roller:</strong> @string.Join(", ", Model.Roller)</div>
+            <div>
+                <strong>Hayvan Sahibi Profil Bağlantısı:</strong>
+                @if (Model.EvcilHayvanSahibiId.HasValue)
+                {
+                    <span class="badge text-bg-success">Bağlı (#@Model.EvcilHayvanSahibiId.Value)</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">Henüz eşleşmedi</span>
+                }
+            </div>
+        </div>
+
+        <p class="small text-secondary mb-0">
+            Evcil hayvan kayıtları, aşı takvimi ve randevu oluşturma ekranları sonraki geliştirme günlerinde bu panel üzerinden açılacaktır.
+        </p>
+    </div>
+</div>

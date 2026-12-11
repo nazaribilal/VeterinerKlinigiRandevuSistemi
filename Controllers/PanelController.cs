@@ -1,0 +1,89 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinigiRandevuSistemi.Data;
+using VeterinerKlinigiRandevuSistemi.Models.Identity;
+using VeterinerKlinigiRandevuSistemi.Models.ViewModels.Panel;
+using VeterinerKlinigiRandevuSistemi.Security;
+
+namespace VeterinerKlinigiRandevuSistemi.Controllers;
+
+[Authorize]
+public class PanelController : Controller
+{
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ApplicationDbContext _dbContext;
+
+    public PanelController(UserManager<ApplicationUser> userManager, ApplicationDbContext dbContext)
+    {
+        _userManager = userManager;
+        _dbContext = dbContext;
+    }
+
+    [HttpGet]
+    [Authorize(Policy = YetkiPolitikalari.SadeceAdmin)]
+    public async Task<IActionResult> Admin()
+    {
+        var model = await BuildPanelOzetAsync();
+        return View(model);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = YetkiPolitikalari.VeterinerVeyaAdmin)]
+    public async Task<IActionResult> Veteriner()
+    {
+        var model = await BuildPanelOzetAsync();
+        return View(model);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = YetkiPolitikalari.SadeceUye)]
+    public async Task<IActionResult> Uye()
+    {
+        var model = await BuildPanelOzetAsync();
+        return View(model);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = YetkiPolitikalari.GirisYapmisKullanici)]
+    public async Task<IActionResult> Profil()
+    {
+        var model = await BuildPanelOzetAsync();
+        return View(model);
+    }
+
+    private async Task<PanelOzetViewModel> BuildPanelOzetAsync()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var user = string.IsNullOrEmpty(userId) ? null : await _userManager.FindByIdAsync(userId);
+
+        if (user is null)
+        {
+            return new PanelOzetViewModel();
+        }
+
+        var roller = await _userManager.GetRolesAsync(user);
+        var sahipId = await _dbContext.EvcilHayvanSahipleri
+            .AsNoTracking()
+            .Where(s => s.KullaniciId == user.Id)
+            .Select(s => (int?)s.Id)
+            .FirstOrDefaultAsync();
+
+        var veterinerId = await _dbContext.Veterinerler
+            .AsNoTracking()
+            .Where(v => v.KullaniciId == user.Id)
+            .Select(v => (int?)v.Id)
+            .FirstOrDefaultAsync();
+
+        return new PanelOzetViewModel
+        {
+            AdSoyad = user.AdSoyad,
+            Eposta = user.Email ?? string.Empty,
+            Roller = roller.Select(Roller.GorunenAd).ToList(),
+            EvcilHayvanSahibiId = sahipId,
+            VeterinerId = veterinerId
+        };
+    }
+}

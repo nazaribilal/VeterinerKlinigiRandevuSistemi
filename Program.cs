@@ -1,8 +1,11 @@
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.WebEncoders;
 using VeterinerKlinigiRandevuSistemi.Data;
+using VeterinerKlinigiRandevuSistemi.Models.Identity;
+using VeterinerKlinigiRandevuSistemi.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +20,54 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
+
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+})
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders()
+.AddErrorDescriber<TurkishIdentityErrorDescriber>();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Cookie.Name = "VeterinerKlinigi.Auth";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.SlidingExpiration = true;
+    options.ExpireTimeSpan = TimeSpan.FromHours(2);
+});
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(YetkiPolitikalari.SadeceAdmin, policy =>
+        policy.RequireRole(Roller.Admin));
+
+    options.AddPolicy(YetkiPolitikalari.VeterinerVeyaAdmin, policy =>
+        policy.RequireRole(Roller.Veteriner, Roller.Admin));
+
+    options.AddPolicy(YetkiPolitikalari.SadeceUye, policy =>
+        policy.RequireRole(Roller.Uye));
+
+    options.AddPolicy(YetkiPolitikalari.GirisYapmisKullanici, policy =>
+        policy.RequireAuthenticatedUser());
+});
+
+builder.Services.AddHostedService<IdentitySeedHostedService>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.Configure<WebEncoderOptions>(options =>
@@ -40,6 +91,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

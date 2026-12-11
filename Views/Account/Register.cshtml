@@ -1,0 +1,72 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Üye Kaydı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="mb-4">
+                    <span class="status-pill mb-2">Hayvan Sahibi Üyeliği</span>
+                    <h1 class="h3 fw-bold mb-1">Yeni Hesap Oluştur</h1>
+                    <p class="text-secondary small mb-0">
+                        Üyelik kaydı oluşturarak evcil hayvanlarınız ve randevularınız için sisteme giriş yapabilirsiniz.
+                    </p>
+                </div>
+
+                <form asp-action="Register" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Ad" class="form-label fw-medium"></label>
+                            <input asp-for="Ad" class="form-control" autocomplete="given-name" placeholder="Örn. Ayşe" />
+                            <span asp-validation-for="Ad" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Soyad" class="form-label fw-medium"></label>
+                            <input asp-for="Soyad" class="form-control" autocomplete="family-name" placeholder="Örn. Yılmaz" />
+                            <span asp-validation-for="Soyad" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Eposta" class="form-label fw-medium"></label>
+                        <input asp-for="Eposta" class="form-control" autocomplete="email" placeholder="ornek@eposta.com" />
+                        <span asp-validation-for="Eposta" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Sifre" class="form-label fw-medium"></label>
+                        <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                        <div class="form-text">En az 8 karakter; büyük harf, küçük harf ve rakam içermelidir.</div>
+                        <span asp-validation-for="Sifre" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="SifreTekrar" class="form-label fw-medium"></label>
+                        <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-teal py-2 fw-semibold">Üye Ol</button>
+                    </div>
+                </form>
+
+                <hr class="my-4" />
+                <p class="text-center text-secondary small mb-0">
+                    Zaten hesabınız var mı?
+                    <a asp-action="Login" class="text-teal fw-semibold text-decoration-none">Giriş Yap</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using VeterinerKlinigiRandevuSistemi.Models.Identity;
 
 namespace VeterinerKlinigiRandevuSistemi.Models.Entities;
 
@@ -54,6 +55,7 @@ public class Veteriner
     [NotMapped]
     public string AdSoyad => string.IsNullOrWhiteSpace(Unvan) ? $"{Ad} {Soyad}" : $"{Unvan} {Ad} {Soyad}";
 
+    public ApplicationUser? Kullanici { get; set; }
     public Klinik Klinik { get; set; } = null!;
     public ICollection<VeterinerUzmanlik> VeterinerUzmanliklar { get; set; } = new List<VeterinerUzmanlik>();
     public ICollection<VeterinerHizmet> VeterinerHizmetler { get; set; } = new List<VeterinerHizmet>();

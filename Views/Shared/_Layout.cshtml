@@ -10,6 +10,18 @@
     <link rel="stylesheet" href="~/VeterinerKlinigiRandevuSistemi.styles.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100 bg-light">
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+        var isAuthenticated = User.Identity?.IsAuthenticated == true;
+        var rolEtiketi = User.IsInRole(Roller.Admin)
+            ? Roller.GorunenAd(Roller.Admin)
+            : User.IsInRole(Roller.Veteriner)
+                ? Roller.GorunenAd(Roller.Veteriner)
+                : User.IsInRole(Roller.Uye)
+                    ? Roller.GorunenAd(Roller.Uye)
+                    : string.Empty;
+    }
     <header>
         <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm sticky-top">
             <div class="container">
@@ -27,19 +39,65 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNavbar">
-                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-lg-1">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
                         <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active fw-semibold text-teal" : "text-dark")"
+                            <a class="nav-link @(currentController == "Home" && currentAction == "Index" ? "active fw-semibold text-teal" : "text-dark")"
                                asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" href="/#ozellikler">Sistem Özellikleri</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Privacy" ? "active fw-semibold text-teal" : "text-dark")"
+                            <a class="nav-link @(currentController == "Home" && currentAction == "Privacy" ? "active fw-semibold text-teal" : "text-dark")"
                                asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                         </li>
+                        @if (isAuthenticated)
+                        {
+                            @if (User.IsInRole(Roller.Admin))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Panel" && currentAction == "Admin" ? "active fw-semibold text-teal" : "text-dark")"
+                                       asp-controller="Panel" asp-action="Admin">Admin Paneli</a>
+                                </li>
+                            }
+                            @if (User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Panel" && currentAction == "Veteriner" ? "active fw-semibold text-teal" : "text-dark")"
+                                       asp-controller="Panel" asp-action="Veteriner">Veteriner Paneli</a>
+                                </li>
+                            }
+                            @if (User.IsInRole(Roller.Uye))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Panel" && currentAction == "Uye" ? "active fw-semibold text-teal" : "text-dark")"
+                                       asp-controller="Panel" asp-action="Uye">Üye Paneli</a>
+                                </li>
+                            }
+                        }
                     </ul>
+
+                    <div class="d-flex align-items-center flex-wrap gap-2 mt-2 mt-lg-0">
+                        @if (isAuthenticated)
+                        {
+                            <a asp-controller="Panel" asp-action="Profil" class="text-decoration-none text-dark small d-inline-flex align-items-center gap-2 me-1">
+                                <span>@User.Identity?.Name</span>
+                                @if (!string.IsNullOrEmpty(rolEtiketi))
+                                {
+                                    <span class="badge rounded-pill text-bg-light border text-teal">@rolEtiketi</span>
+                                }
+                            </a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-secondary btn-sm px-3">Çıkış Yap</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-secondary btn-sm px-3" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                            <a class="btn btn-teal btn-sm px-3" asp-controller="Account" asp-action="Register">Üye Ol</a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
@@ -47,6 +105,20 @@
 
     <main role="main" class="flex-grow-1 py-4 py-md-5">
         <div class="container">
+            @if (TempData["BasariMesaji"] is string basariMesaji)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    @basariMesaji
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["BilgiMesaji"] is string bilgiMesaji)
+            {
+                <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
+                    @bilgiMesaji
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
             @RenderBody()
         </div>
     </main>
