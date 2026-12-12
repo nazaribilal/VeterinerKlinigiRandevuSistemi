@@ -1,0 +1,71 @@
+@model IReadOnlyList<EvcilHayvanListeItemViewModel>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <span class="status-pill mb-2">Hasta Profilleri</span>
+        <h1 class="h3 fw-bold mb-0">Evcil Hayvanlarım</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Create" class="btn btn-teal px-4">Yeni Evcil Hayvan Ekle</a>
+        <a asp-controller="Panel" asp-action="Uye" class="btn btn-outline-secondary">Üye Paneli</a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-5 text-center">
+            <h2 class="h5 fw-bold mb-2">Henüz kayıtlı evcil hayvanınız bulunmuyor</h2>
+            <p class="text-secondary mb-4">
+                Aşı takibi, muayene geçmişi ve klinik randevuları için ilk evcil hayvanınızı ekleyebilirsiniz.
+            </p>
+            <a asp-action="Create" class="btn btn-teal px-4">İlk Evcil Hayvanımı Ekle</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 feature-card bg-white shadow-sm">
+                    @if (!string.IsNullOrWhiteSpace(item.FotografYolu))
+                    {
+                        <img src="@Url.Action("Fotograf", "EvcilHayvan", new { id = item.Id })" alt="@item.Ad" class="card-img-top object-fit-cover" style="height: 180px;" />
+                    }
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h2 class="h5 fw-bold mb-0">@item.Ad</h2>
+                            @if (item.AktifMi)
+                            {
+                                <span class="badge text-bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Pasif</span>
+                            }
+                        </div>
+
+                        <p class="text-secondary small mb-3">@item.Tur &middot; @item.Irk</p>
+
+                        <ul class="list-unstyled small text-secondary mb-4 d-grid gap-1">
+                            <li><strong>Doğum Tarihi:</strong> @item.DogumTarihi.ToString("dd.MM.yyyy")</li>
+                            <li><strong>Kilo:</strong> @item.KiloKg.ToString("0.##") kg</li>
+                            <li><strong>Aşı Kaydı:</strong> @item.AsiSayisi &middot; <strong>Muayene Notu:</strong> @item.MuayeneNotuSayisi</li>
+                        </ul>
+
+                        <div class="mt-auto d-flex flex-wrap gap-2">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-teal btn-sm px-3">Detay</a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm px-3">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm px-3">Sil</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -73,6 +73,22 @@
                                     <a class="nav-link @(currentController == "Panel" && currentAction == "Uye" ? "active fw-semibold text-teal" : "text-dark")"
                                        asp-controller="Panel" asp-action="Uye">Üye Paneli</a>
                                 </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "EvcilHayvan" ? "active fw-semibold text-teal" : "text-dark")"
+                                       asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlarım</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "AsiKaydi" ? "active fw-semibold text-teal" : "text-dark")"
+                                       asp-controller="AsiKaydi" asp-action="Index">Aşılar</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "MuayeneNotu" ? "active fw-semibold text-teal" : "text-dark")"
+                                       asp-controller="MuayeneNotu" asp-action="Index">Muayene Notları</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "SahipProfil" ? "active fw-semibold text-teal" : "text-dark")"
+                                       asp-controller="SahipProfil" asp-action="Index">Profilim</a>
+                                </li>
                             }
                         }
                     </ul>
@@ -116,6 +132,13 @@
             {
                 <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
                     @bilgiMesaji
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["HataMesaji"] is string hataMesaji)
+            {
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    @hataMesaji
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
             }

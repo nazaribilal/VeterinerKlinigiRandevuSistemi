@@ -1,0 +1,48 @@
+@model AsiKaydiDetayViewModel
+@{
+    ViewData["Title"] = $"{Model.AsiAdi} - Aşı Detayı";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <span class="status-pill mb-2">Aşı Kaydı Detayı</span>
+        <h1 class="h3 fw-bold mb-0">@Model.AsiAdi</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-teal px-3">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger px-3">Sil</a>
+        <a asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-outline-secondary px-3">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4 p-md-5">
+        <dl class="row mb-0">
+            <dt class="col-sm-4 col-lg-3 text-secondary">Evcil Hayvan</dt>
+            <dd class="col-sm-8 col-lg-9">
+                <a asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId" class="text-decoration-none text-teal fw-semibold">
+                    @Model.EvcilHayvanAdi (@Model.EvcilHayvanTuru)
+                </a>
+            </dd>
+
+            <dt class="col-sm-4 col-lg-3 text-secondary">Aşı Adı</dt>
+            <dd class="col-sm-8 col-lg-9 fw-medium">@Model.AsiAdi</dd>
+
+            <dt class="col-sm-4 col-lg-3 text-secondary">Yapıldığı Tarih</dt>
+            <dd class="col-sm-8 col-lg-9">@Model.YapildigiTarih.ToString("dd.MM.yyyy")</dd>
+
+            <dt class="col-sm-4 col-lg-3 text-secondary">Sonraki Doz Tarihi</dt>
+            <dd class="col-sm-8 col-lg-9">
+                @(Model.SonrakiDozTarihi.HasValue ? Model.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy") : "Belirtilmedi")
+            </dd>
+
+            <dt class="col-sm-4 col-lg-3 text-secondary">Notlar</dt>
+            <dd class="col-sm-8 col-lg-9">
+                @(string.IsNullOrWhiteSpace(Model.Notlar) ? "Belirtilmedi" : Model.Notlar)
+            </dd>
+
+            <dt class="col-sm-4 col-lg-3 text-secondary">Kayıt Tarihi</dt>
+            <dd class="col-sm-8 col-lg-9 mb-0">@Model.OlusturulmaTarihi.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+        </dl>
+    </div>
+</div>

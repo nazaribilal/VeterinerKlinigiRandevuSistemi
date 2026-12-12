@@ -7,4 +7,7 @@ public class PanelOzetViewModel
     public IReadOnlyList<string> Roller { get; set; } = [];
     public int? EvcilHayvanSahibiId { get; set; }
     public int? VeterinerId { get; set; }
+    public int EvcilHayvanSayisi { get; set; }
+    public int AsiKaydiSayisi { get; set; }
+    public int MuayeneNotuSayisi { get; set; }
 }

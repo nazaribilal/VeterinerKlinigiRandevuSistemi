@@ -3,7 +3,7 @@
     ViewData["Title"] = "Üye Paneli";
 }
 
-<div class="card border-0 shadow-sm rounded-4">
+<div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body p-4 p-md-5">
         <span class="status-pill mb-2">Yetki: Üye</span>
         <h1 class="h3 fw-bold mb-2">Üye Paneli</h1>
@@ -11,7 +11,7 @@
             Hoş geldiniz, <strong>@Model.AdSoyad</strong> (@Model.Eposta).
         </p>
 
-        <div class="border rounded-3 p-3 bg-light small text-secondary mb-3">
+        <div class="border rounded-3 p-3 bg-light small text-secondary mb-0">
             <div><strong>Roller:</strong> @string.Join(", ", Model.Roller)</div>
             <div>
                 <strong>Hayvan Sahibi Profil Bağlantısı:</strong>
@@ -25,9 +25,59 @@
                 }
             </div>
         </div>
+    </div>
+</div>
 
-        <p class="small text-secondary mb-0">
-            Evcil hayvan kayıtları, aşı takvimi ve randevu oluşturma ekranları sonraki geliştirme günlerinde bu panel üzerinden açılacaktır.
-        </p>
+<div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="feature-icon mb-3">01</div>
+                <h2 class="h5 fw-bold mb-2">Sahiplik Profilim</h2>
+                <p class="text-secondary small mb-4">
+                    İletişim ve adres bilgilerinizi görüntüleyip güncelleyebilirsiniz.
+                </p>
+                <a asp-controller="SahipProfil" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Profile Git</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="feature-icon mb-3">@Model.EvcilHayvanSayisi</div>
+                <h2 class="h5 fw-bold mb-2">Evcil Hayvanlarım</h2>
+                <p class="text-secondary small mb-4">
+                    Evcil hayvanlarınızı listeleyin, yeni kayıt ekleyin veya bilgilerini düzenleyin.
+                </p>
+                <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Hayvanları Yönet</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="feature-icon mb-3">@Model.AsiKaydiSayisi</div>
+                <h2 class="h5 fw-bold mb-2">Aşı Kayıtlarım</h2>
+                <p class="text-secondary small mb-4">
+                    Evcil hayvanlarınıza ait geçmiş ve sonraki doz aşı kayıtlarını takip edin.
+                </p>
+                <a asp-controller="AsiKaydi" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Aşıları Yönet</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="feature-icon mb-3">@Model.MuayeneNotuSayisi</div>
+                <h2 class="h5 fw-bold mb-2">Muayene Notları</h2>
+                <p class="text-secondary small mb-4">
+                    Veteriner hekimler tarafından girilen muayene ve tedavi notlarını görüntüleyin.
+                </p>
+                <a asp-controller="MuayeneNotu" asp-action="Index" class="btn btn-outline-secondary btn-sm mt-auto">Notları Görüntüle</a>
+            </div>
+        </div>
     </div>
 </div>

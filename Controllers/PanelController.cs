@@ -77,13 +77,35 @@ public class PanelController : Controller
             .Select(v => (int?)v.Id)
             .FirstOrDefaultAsync();
 
+        var evcilHayvanSayisi = 0;
+        var asiKaydiSayisi = 0;
+        var muayeneNotuSayisi = 0;
+
+        if (sahipId.HasValue)
+        {
+            evcilHayvanSayisi = await _dbContext.EvcilHayvanlar
+                .AsNoTracking()
+                .CountAsync(e => e.EvcilHayvanSahibiId == sahipId.Value);
+
+            asiKaydiSayisi = await _dbContext.AsiKayitlari
+                .AsNoTracking()
+                .CountAsync(a => a.EvcilHayvan.EvcilHayvanSahibiId == sahipId.Value);
+
+            muayeneNotuSayisi = await _dbContext.MuayeneNotlari
+                .AsNoTracking()
+                .CountAsync(m => m.Randevu.EvcilHayvan.EvcilHayvanSahibiId == sahipId.Value);
+        }
+
         return new PanelOzetViewModel
         {
             AdSoyad = user.AdSoyad,
             Eposta = user.Email ?? string.Empty,
             Roller = roller.Select(Roller.GorunenAd).ToList(),
             EvcilHayvanSahibiId = sahipId,
-            VeterinerId = veterinerId
+            VeterinerId = veterinerId,
+            EvcilHayvanSayisi = evcilHayvanSayisi,
+            AsiKaydiSayisi = asiKaydiSayisi,
+            MuayeneNotuSayisi = muayeneNotuSayisi
         };
     }
 }

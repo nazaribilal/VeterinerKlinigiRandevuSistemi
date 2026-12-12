@@ -1,0 +1,35 @@
+@model AsiKaydiDetayViewModel
+@{
+    ViewData["Title"] = $"{Model.AsiAdi} - Silme Onayı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger-subtle shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <span class="badge text-bg-danger mb-2">Silme Onayı</span>
+                <h1 class="h3 fw-bold mb-2">Aşı kaydını silmek istiyor musunuz?</h1>
+                <p class="text-secondary small mb-4">
+                    Bu işlem geri alınamaz. Aşağıdaki aşı kaydı kalıcı olarak silinecektir.
+                </p>
+
+                <dl class="row small mb-4">
+                    <dt class="col-sm-4 text-secondary">Evcil Hayvan</dt>
+                    <dd class="col-sm-8 fw-medium">@Model.EvcilHayvanAdi</dd>
+                    <dt class="col-sm-4 text-secondary">Aşı Adı</dt>
+                    <dd class="col-sm-8 fw-medium">@Model.AsiAdi</dd>
+                    <dt class="col-sm-4 text-secondary">Yapıldığı Tarih</dt>
+                    <dd class="col-sm-8">@Model.YapildigiTarih.ToString("dd.MM.yyyy")</dd>
+                    <dt class="col-sm-4 text-secondary">Sonraki Doz</dt>
+                    <dd class="col-sm-8 mb-0">@(Model.SonrakiDozTarihi.HasValue ? Model.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy") : "-")</dd>
+                </dl>
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger px-4">Evet, Sil</button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary px-4">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

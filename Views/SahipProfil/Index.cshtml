@@ -1,0 +1,86 @@
+@model SahipProfilViewModel
+@{
+    ViewData["Title"] = "Sahiplik Profilim";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <span class="status-pill mb-2">Üye Hesabı</span>
+        <h1 class="h3 fw-bold mb-0">Sahiplik Profilim</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Edit" class="btn btn-teal px-4">Bilgileri Güncelle</a>
+        <a asp-controller="Panel" asp-action="Uye" class="btn btn-outline-secondary">Üye Paneline Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">İletişim ve Kimlik Bilgileri</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-secondary">Ad Soyad</dt>
+                    <dd class="col-sm-8 fw-medium">@Model.AdSoyad</dd>
+
+                    <dt class="col-sm-4 text-secondary">E-posta</dt>
+                    <dd class="col-sm-8">@Model.Eposta</dd>
+
+                    <dt class="col-sm-4 text-secondary">Telefon</dt>
+                    <dd class="col-sm-8">
+                        @if (string.IsNullOrWhiteSpace(Model.Telefon))
+                        {
+                            <span class="text-muted fst-italic">Henüz girilmedi</span>
+                        }
+                        else
+                        {
+                            @Model.Telefon
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4 text-secondary">Adres</dt>
+                    <dd class="col-sm-8">
+                        @if (string.IsNullOrWhiteSpace(Model.Adres))
+                        {
+                            <span class="text-muted fst-italic">Henüz girilmedi</span>
+                        }
+                        else
+                        {
+                            @Model.Adres
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4 text-secondary">Kayıt Tarihi</dt>
+                    <dd class="col-sm-8 mb-0">@Model.OlusturulmaTarihi.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Kayıt Özeti</h2>
+                <ul class="list-group list-group-flush mb-3">
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span>Evcil Hayvanlarım</span>
+                        <span class="badge rounded-pill text-bg-light border text-teal">@Model.EvcilHayvanSayisi</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span>Aşı Kayıtları</span>
+                        <span class="badge rounded-pill text-bg-light border text-teal">@Model.AsiKaydiSayisi</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span>Muayene Notları</span>
+                        <span class="badge rounded-pill text-bg-light border text-teal">@Model.MuayeneNotuSayisi</span>
+                    </li>
+                </ul>
+                <div class="d-grid gap-2">
+                    <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-secondary btn-sm">Evcil Hayvanlarıma Git</a>
+                    <a asp-controller="AsiKaydi" asp-action="Index" class="btn btn-outline-secondary btn-sm">Aşı Kayıtlarına Git</a>
+                    <a asp-controller="MuayeneNotu" asp-action="Index" class="btn btn-outline-secondary btn-sm">Muayene Notlarına Git</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

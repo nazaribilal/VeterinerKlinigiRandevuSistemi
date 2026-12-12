@@ -69,7 +69,10 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddHostedService<IdentitySeedHostedService>();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.ModelBinderProviders.Insert(0, new EsnekOndalikModelBinderProvider());
+});
 builder.Services.Configure<WebEncoderOptions>(options =>
 {
     options.TextEncoderSettings = new TextEncoderSettings(

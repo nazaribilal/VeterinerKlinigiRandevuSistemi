@@ -1,0 +1,92 @@
+@model EvcilHayvanFormViewModel
+@{
+    ViewData["Title"] = $"{Model.Ad} - Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="mb-4">
+                    <span class="status-pill mb-2">Bilgi Güncelleme</span>
+                    <h1 class="h3 fw-bold mb-1">Evcil Hayvan Bilgilerini Düzenle</h1>
+                </div>
+
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Ad" class="form-label fw-medium"></label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Tur" class="form-label fw-medium"></label>
+                            <input asp-for="Tur" class="form-control" />
+                            <span asp-validation-for="Tur" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Irk" class="form-label fw-medium"></label>
+                            <input asp-for="Irk" class="form-control" />
+                            <span asp-validation-for="Irk" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="DogumTarihi" class="form-label fw-medium"></label>
+                            <input asp-for="DogumTarihi" type="date" class="form-control" />
+                            <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="KiloKg" class="form-label fw-medium"></label>
+                            <input asp-for="KiloKg" type="number" step="0.01" min="0.05" max="250"
+                                   value="@Model.KiloKg.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                   class="form-control" />
+                            <span asp-validation-for="KiloKg" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.MevcutFotografYolu))
+                    {
+                        <div class="mb-3">
+                            <div class="form-label fw-medium">Mevcut Fotoğraf</div>
+                            <img src="@Url.Action("Fotograf", "EvcilHayvan", new { id = Model.Id })" alt="@Model.Ad" class="rounded-3 border" style="max-height: 120px;" />
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="FotografDosyasi" class="form-label fw-medium"></label>
+                        <input asp-for="FotografDosyasi" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                        <div class="form-text">Yeni bir dosya seçerseniz mevcut fotoğraf güncellenir (en fazla 2 MB).</div>
+                        <span asp-validation-for="FotografDosyasi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notlar" class="form-label fw-medium"></label>
+                        <textarea asp-for="Notlar" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Notlar" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="AktifMi" class="form-check-input" />
+                        <label asp-for="AktifMi" class="form-check-label small text-secondary"></label>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-teal px-4">Güncelle</button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary px-4">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

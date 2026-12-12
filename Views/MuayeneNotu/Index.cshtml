@@ -1,0 +1,89 @@
+@model MuayeneNotuListeViewModel
+@{
+    ViewData["Title"] = "Muayene Notları";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <span class="status-pill mb-2">Salt Okunur Tıbbi Geçmiş</span>
+        <h1 class="h3 fw-bold mb-0">
+            @(string.IsNullOrWhiteSpace(Model.SeciliEvcilHayvanAdi)
+                ? "Muayene Notları"
+                : $"{Model.SeciliEvcilHayvanAdi} - Muayene Notları")
+        </h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-secondary">Evcil Hayvanlarım</a>
+        <a asp-controller="Panel" asp-action="Uye" class="btn btn-outline-secondary">Üye Paneli</a>
+    </div>
+</div>
+
+@if (Model.EvcilHayvanSecenekleri.Any())
+{
+    <form method="get" asp-action="Index" class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-3 p-md-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-6 col-lg-5">
+                    <label for="evcilHayvanId" class="form-label small fw-medium mb-1">Evcil Hayvana Göre Filtrele</label>
+                    <select id="evcilHayvanId" name="evcilHayvanId" class="form-select">
+                        <option value="">Tüm Evcil Hayvanlarım</option>
+                        @foreach (var opt in Model.EvcilHayvanSecenekleri)
+                        {
+                            <option value="@opt.Value" selected="@opt.Selected">@opt.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-teal px-3">Filtrele</button>
+                    @if (Model.SeciliEvcilHayvanId.HasValue)
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary px-3">Temizle</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+@if (!Model.Notlar.Any())
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-5 text-center">
+            <h2 class="h5 fw-bold mb-2">Henüz muayene notu bulunmuyor</h2>
+            <p class="text-secondary mb-0">
+                Muayene notları yalnızca tamamlanan randevular sonrasında veteriner hekim tarafından sisteme girilir.
+                Yeni bir muayene notu eklendiğinde buradan görüntüleyebilirsiniz.
+            </p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var not in Model.Notlar)
+        {
+            <div class="col-lg-6">
+                <div class="card h-100 feature-card bg-white shadow-sm">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h2 class="h5 fw-bold mb-0">@not.Tani</h2>
+                            <span class="badge text-bg-light border text-teal">@not.RandevuTarihi.ToString("dd.MM.yyyy")</span>
+                        </div>
+                        <p class="small text-secondary mb-2">
+                            <strong>Evcil Hayvan:</strong> @not.EvcilHayvanAdi &middot; <strong>Hizmet:</strong> @not.HizmetAdi
+                        </p>
+                        <p class="small text-secondary mb-3">
+                            <strong>Veteriner Hekim:</strong> @not.VeterinerAdSoyad
+                        </p>
+                        <p class="small text-dark mb-4">
+                            <strong>Tedavi:</strong> @not.Tedavi
+                        </p>
+                        <div class="mt-auto">
+                            <a asp-action="Details" asp-route-id="@not.Id" class="btn btn-teal btn-sm px-3">Detayı Görüntüle</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
