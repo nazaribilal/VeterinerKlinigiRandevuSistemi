@@ -10,4 +10,9 @@ public class PanelOzetViewModel
     public int EvcilHayvanSayisi { get; set; }
     public int AsiKaydiSayisi { get; set; }
     public int MuayeneNotuSayisi { get; set; }
+    public int KlinikSayisi { get; set; }
+    public int HizmetSayisi { get; set; }
+    public int VeterinerSayisi { get; set; }
+    public int UzmanlikSayisi { get; set; }
+    public int CalismaSaatiSayisi { get; set; }
 }

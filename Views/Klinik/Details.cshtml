@@ -1,0 +1,114 @@
+@model KlinikDetayViewModel
+@{
+    ViewData["Title"] = $"{Model.Ad} - Klinik Detayı";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <span class="status-pill mb-2">Klinik Detayı</span>
+        <h1 class="h3 fw-bold mb-0">@Model.Ad</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-teal px-3">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger px-3">Sil</a>
+        <a asp-action="Index" class="btn btn-outline-secondary px-3">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-secondary">Adres</dt>
+            <dd class="col-sm-9">@Model.Adres</dd>
+
+            <dt class="col-sm-3 text-secondary">Telefon</dt>
+            <dd class="col-sm-9">@Model.Telefon</dd>
+
+            <dt class="col-sm-3 text-secondary">E-posta</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Eposta) ? "Belirtilmedi" : Model.Eposta)</dd>
+
+            <dt class="col-sm-3 text-secondary">Çalışma Saatleri</dt>
+            <dd class="col-sm-9">@Model.AcilisSaati.ToString(@"hh\:mm") – @Model.KapanisSaati.ToString(@"hh\:mm")</dd>
+
+            <dt class="col-sm-3 text-secondary">Çalışma Günleri</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.CalismaGunleri) ? "Belirtilmedi" : Model.CalismaGunleri)</dd>
+
+            <dt class="col-sm-3 text-secondary">Durum</dt>
+            <dd class="col-sm-9">
+                @if (Model.AktifMi)
+                {
+                    <span class="badge text-bg-success">Aktif</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">Pasif</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3 text-secondary">Açıklama</dt>
+            <dd class="col-sm-9 mb-0">@(string.IsNullOrWhiteSpace(Model.Aciklama) ? "Belirtilmedi" : Model.Aciklama)</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Sunulan Hizmetler (@Model.Hizmetler.Count)</h2>
+                    <a asp-controller="Hizmet" asp-action="Create" asp-route-klinikId="@Model.Id" class="btn btn-teal btn-sm">Yeni Hizmet</a>
+                </div>
+                @if (!Model.Hizmetler.Any())
+                {
+                    <div class="alert alert-light border small text-secondary mb-0">Bu kliniğe ait hizmet bulunmuyor.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var h in Model.Hizmetler)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a asp-controller="Hizmet" asp-action="Details" asp-route-id="@h.Id" class="text-decoration-none text-teal fw-semibold">@h.Ad</a>
+                                    <div class="text-muted">@h.SureDakika dk &middot; @h.Ucret.ToString("N2") TL</div>
+                                </div>
+                                <span class="badge @(h.AktifMi ? "text-bg-success" : "text-bg-secondary")">@(h.AktifMi ? "Aktif" : "Pasif")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Veteriner Hekimler (@Model.Veterinerler.Count)</h2>
+                    <a asp-controller="Veteriner" asp-action="Create" asp-route-klinikId="@Model.Id" class="btn btn-teal btn-sm">Yeni Veteriner</a>
+                </div>
+                @if (!Model.Veterinerler.Any())
+                {
+                    <div class="alert alert-light border small text-secondary mb-0">Bu klinikte görevli veteriner bulunmuyor.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var v in Model.Veterinerler)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a asp-controller="Veteriner" asp-action="Details" asp-route-id="@v.Id" class="text-decoration-none text-teal fw-semibold">@v.AdSoyad</a>
+                                    <div class="text-muted">@v.Eposta</div>
+                                </div>
+                                <span class="badge @(v.AktifMi ? "text-bg-success" : "text-bg-secondary")">@(v.AktifMi ? "Aktif" : "Pasif")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

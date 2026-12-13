@@ -96,6 +96,27 @@ public class PanelController : Controller
                 .CountAsync(m => m.Randevu.EvcilHayvan.EvcilHayvanSahibiId == sahipId.Value);
         }
 
+        var klinikSayisi = 0;
+        var hizmetSayisi = 0;
+        var veterinerSayisi = 0;
+        var uzmanlikSayisi = 0;
+        var calismaSaatiSayisi = 0;
+
+        if (roller.Contains(Roller.Admin))
+        {
+            klinikSayisi = await _dbContext.Klinikler.AsNoTracking().CountAsync();
+            hizmetSayisi = await _dbContext.Hizmetler.AsNoTracking().CountAsync();
+            veterinerSayisi = await _dbContext.Veterinerler.AsNoTracking().CountAsync();
+            uzmanlikSayisi = await _dbContext.Uzmanliklar.AsNoTracking().CountAsync();
+            calismaSaatiSayisi = await _dbContext.CalismaSaatleri.AsNoTracking().CountAsync();
+        }
+        else if (veterinerId.HasValue)
+        {
+            calismaSaatiSayisi = await _dbContext.CalismaSaatleri
+                .AsNoTracking()
+                .CountAsync(c => c.VeterinerId == veterinerId.Value);
+        }
+
         return new PanelOzetViewModel
         {
             AdSoyad = user.AdSoyad,
@@ -105,7 +126,12 @@ public class PanelController : Controller
             VeterinerId = veterinerId,
             EvcilHayvanSayisi = evcilHayvanSayisi,
             AsiKaydiSayisi = asiKaydiSayisi,
-            MuayeneNotuSayisi = muayeneNotuSayisi
+            MuayeneNotuSayisi = muayeneNotuSayisi,
+            KlinikSayisi = klinikSayisi,
+            HizmetSayisi = hizmetSayisi,
+            VeterinerSayisi = veterinerSayisi,
+            UzmanlikSayisi = uzmanlikSayisi,
+            CalismaSaatiSayisi = calismaSaatiSayisi
         };
     }
 }

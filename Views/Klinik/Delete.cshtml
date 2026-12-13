@@ -1,0 +1,40 @@
+@model KlinikListeItemViewModel
+@{
+    ViewData["Title"] = $"{Model.Ad} - Silme Onayı";
+    var silinebilirMi = Model.HizmetSayisi == 0 && Model.VeterinerSayisi == 0;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger-subtle shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <span class="badge text-bg-danger mb-2">Silme Onayı</span>
+                <h1 class="h3 fw-bold mb-2">@Model.Ad kliniğini silmek istiyor musunuz?</h1>
+                <p class="text-secondary small mb-4">Bu işlem geri alınamaz.</p>
+
+                <dl class="row small mb-4">
+                    <dt class="col-sm-4 text-secondary">Klinik Adı</dt>
+                    <dd class="col-sm-8 fw-medium">@Model.Ad</dd>
+                    <dt class="col-sm-4 text-secondary">Telefon</dt>
+                    <dd class="col-sm-8">@Model.Telefon</dd>
+                    <dt class="col-sm-4 text-secondary">Bağlı Kayıtlar</dt>
+                    <dd class="col-sm-8 mb-0">@Model.HizmetSayisi hizmet, @Model.VeterinerSayisi veteriner</dd>
+                </dl>
+
+                @if (!silinebilirMi)
+                {
+                    <div class="alert alert-warning small mb-4">
+                        Bu kliniğe bağlı <strong>@Model.HizmetSayisi hizmet</strong> ve <strong>@Model.VeterinerSayisi veteriner</strong> bulunduğu için silinemez.
+                        Önce bağlı kayıtları kaldırabilir veya kliniği pasif duruma alabilirsiniz.
+                    </div>
+                }
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger px-4" disabled="@(!silinebilirMi)">Evet, Sil</button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary px-4">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

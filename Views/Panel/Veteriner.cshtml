@@ -3,15 +3,43 @@
     ViewData["Title"] = "Veteriner Paneli";
 }
 
-<div class="card border-0 shadow-sm rounded-4">
+<div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body p-4 p-md-5">
         <span class="status-pill mb-2">Yetki: Veteriner / Admin</span>
         <h1 class="h3 fw-bold mb-2">Veteriner Paneli</h1>
-        <p class="text-secondary mb-4">
-            Hoş geldiniz, <strong>@Model.AdSoyad</strong> (@Model.Eposta). Bu alan <strong>Veteriner</strong> ve <strong>Admin</strong> rollerinin erişimine açıktır.
+        <p class="text-secondary mb-3">
+            Hoş geldiniz, <strong>@Model.AdSoyad</strong> (@Model.Eposta).
         </p>
-        <div class="alert alert-light border small text-secondary mb-0">
-            Randevu onay/red, çalışma saatleri ve muayene notu ekranları sonraki geliştirme günlerinde bu panele eklenecektir.
+
+        <div class="border rounded-3 p-3 bg-light small text-secondary mb-0">
+            <strong>Veteriner Profil Bağlantısı:</strong>
+            @if (Model.VeterinerId.HasValue)
+            {
+                <span class="badge text-bg-success">Bağlı (#@Model.VeterinerId.Value)</span>
+            }
+            else if (User.IsInRole(Roller.Admin))
+            {
+                <span class="badge text-bg-info">Admin Görünümü</span>
+            }
+            else
+            {
+                <span class="badge text-bg-warning">Henüz bir veteriner kaydıyla eşleştirilmedi</span>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="feature-icon mb-3">@Model.CalismaSaatiSayisi</div>
+                <h2 class="h5 fw-bold mb-2">@(User.IsInRole(Roller.Admin) ? "Çalışma Saatleri" : "Çalışma Saatlerim")</h2>
+                <p class="text-secondary small mb-4">
+                    Haftalık müsaitlik gün ve saat aralıklarını görüntüleyip yönetin.
+                </p>
+                <a asp-controller="CalismaSaati" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Çalışma Saatlerine Git</a>
+            </div>
         </div>
     </div>
 </div>

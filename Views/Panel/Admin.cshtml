@@ -3,15 +3,69 @@
     ViewData["Title"] = "Admin Paneli";
 }
 
-<div class="card border-0 shadow-sm rounded-4">
+<div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body p-4 p-md-5">
         <span class="status-pill mb-2">Yetki: Admin</span>
         <h1 class="h3 fw-bold mb-2">Admin Paneli</h1>
-        <p class="text-secondary mb-4">
-            Hoş geldiniz, <strong>@Model.AdSoyad</strong> (@Model.Eposta). Bu alan yalnızca <strong>Admin</strong> rolüne sahip kullanıcıların erişimine açıktır.
+        <p class="text-secondary mb-0">
+            Hoş geldiniz, <strong>@Model.AdSoyad</strong> (@Model.Eposta). Klinik, hizmet, veteriner, uzmanlık ve çalışma saatlerini buradan yönetebilirsiniz.
         </p>
-        <div class="alert alert-light border small text-secondary mb-0">
-            Klinik, hizmet, veteriner, uzmanlık ve randevu yönetim ekranları sonraki geliştirme günlerinde bu panele eklenecektir.
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="feature-icon mb-3">@Model.KlinikSayisi</div>
+                <h2 class="h5 fw-bold mb-2">Klinikler</h2>
+                <p class="text-secondary small mb-4">Veteriner kliniklerini ve genel çalışma saatlerini yönetin.</p>
+                <a asp-controller="Klinik" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Klinikleri Yönet</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="feature-icon mb-3">@Model.HizmetSayisi</div>
+                <h2 class="h5 fw-bold mb-2">Hizmetler</h2>
+                <p class="text-secondary small mb-4">Muayene, aşı ve bakım hizmetleri ile süre, ücret ve hekim atamalarını yönetin.</p>
+                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Hizmetleri Yönet</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="feature-icon mb-3">@Model.VeterinerSayisi</div>
+                <h2 class="h5 fw-bold mb-2">Veteriner Hekimler</h2>
+                <p class="text-secondary small mb-4">Hekimleri, uzmanlık alanlarını ve verebildikleri hizmetleri yönetin.</p>
+                <a asp-controller="Veteriner" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Veterinerleri Yönet</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="feature-icon mb-3">@Model.UzmanlikSayisi</div>
+                <h2 class="h5 fw-bold mb-2">Uzmanlık Alanları</h2>
+                <p class="text-secondary small mb-4">Cerrahi, dermatoloji, küçük hayvan gibi uzmanlık tanımlarını yönetin.</p>
+                <a asp-controller="Uzmanlik" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Uzmanlıkları Yönet</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="feature-icon mb-3">@Model.CalismaSaatiSayisi</div>
+                <h2 class="h5 fw-bold mb-2">Çalışma Saatleri</h2>
+                <p class="text-secondary small mb-4">Veteriner hekimlerin haftalık müsaitlik aralıklarını çakışmasız planlayın.</p>
+                <a asp-controller="CalismaSaati" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Saatleri Yönet</a>
+            </div>
         </div>
     </div>
 </div>

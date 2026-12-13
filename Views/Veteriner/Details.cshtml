@@ -1,0 +1,136 @@
+@model VeterinerDetayViewModel
+@{
+    ViewData["Title"] = $"{Model.AdSoyad} - Veteriner Detayı";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <span class="status-pill mb-2">Veteriner Hekim Profili</span>
+        <h1 class="h3 fw-bold mb-0">@Model.AdSoyad</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="CalismaSaati" asp-action="Index" asp-route-veterinerId="@Model.Id" class="btn btn-outline-secondary px-3">Çalışma Saatleri (@Model.CalismaSaatiSayisi)</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-teal px-3">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger px-3">Sil</a>
+        <a asp-action="Index" class="btn btn-outline-secondary px-3">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-secondary">Klinik</dt>
+            <dd class="col-sm-9">
+                <a asp-controller="Klinik" asp-action="Details" asp-route-id="@Model.KlinikId" class="text-decoration-none text-teal fw-semibold">@Model.KlinikAdi</a>
+            </dd>
+            <dt class="col-sm-3 text-secondary">E-posta / Telefon</dt>
+            <dd class="col-sm-9">@Model.Eposta &middot; @Model.Telefon</dd>
+            <dt class="col-sm-3 text-secondary">Lisans / Diploma No</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.LisansNo) ? "Belirtilmedi" : Model.LisansNo)</dd>
+            <dt class="col-sm-3 text-secondary">Identity Hesap Bağlantısı</dt>
+            <dd class="col-sm-9">
+                @if (Model.KullaniciBagliMi)
+                {
+                    <span class="badge text-bg-success">Bağlı</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.BagliKullaniciEposta))
+                    {
+                        <span class="small text-secondary ms-1">(@Model.BagliKullaniciEposta)</span>
+                    }
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">Henüz eşleşmedi</span>
+                }
+            </dd>
+            <dt class="col-sm-3 text-secondary">Durum</dt>
+            <dd class="col-sm-9 mb-0">
+                <span class="badge @(Model.AktifMi ? "text-bg-success" : "text-bg-secondary")">@(Model.AktifMi ? "Aktif" : "Pasif")</span>
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Uzmanlık Alanları (@Model.AtanmisUzmanliklar.Count)</h2>
+
+                @if (Model.EklenebilirUzmanliklar.Any())
+                {
+                    <form asp-action="UzmanlikEkle" method="post" class="d-flex gap-2 mb-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="veterinerId" value="@Model.Id" />
+                        <select name="uzmanlikId" asp-items="Model.EklenebilirUzmanliklar" class="form-select form-select-sm"></select>
+                        <button type="submit" class="btn btn-teal btn-sm text-nowrap">Ekle</button>
+                    </form>
+                }
+
+                @if (!Model.AtanmisUzmanliklar.Any())
+                {
+                    <div class="alert alert-light border small text-secondary mb-0">Henüz uzmanlık alanı atanmamış.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var u in Model.AtanmisUzmanliklar)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                                <span class="fw-medium">@u.Ad</span>
+                                <form asp-action="UzmanlikKaldir" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="veterinerId" value="@Model.Id" />
+                                    <input type="hidden" name="uzmanlikId" value="@u.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Kaldır</button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Verebildiği Hizmetler (@Model.AtanmisHizmetler.Count)</h2>
+
+                @if (Model.EklenebilirHizmetler.Any())
+                {
+                    <form asp-action="HizmetEkle" method="post" class="d-flex gap-2 mb-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="veterinerId" value="@Model.Id" />
+                        <select name="hizmetId" asp-items="Model.EklenebilirHizmetler" class="form-select form-select-sm"></select>
+                        <button type="submit" class="btn btn-teal btn-sm text-nowrap">Ata</button>
+                    </form>
+                }
+
+                @if (!Model.AtanmisHizmetler.Any())
+                {
+                    <div class="alert alert-light border small text-secondary mb-0">Henüz hizmet atanmamış.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var h in Model.AtanmisHizmetler)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <span class="fw-medium">@h.Ad</span>
+                                    <div class="text-muted">@h.SureDakika dk &middot; @h.Ucret.ToString("N2") TL</div>
+                                </div>
+                                <form asp-action="HizmetKaldir" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="veterinerId" value="@Model.Id" />
+                                    <input type="hidden" name="hizmetId" value="@h.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Kaldır</button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

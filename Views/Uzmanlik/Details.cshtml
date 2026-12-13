@@ -1,0 +1,54 @@
+@model UzmanlikDetayViewModel
+@{
+    ViewData["Title"] = $"{Model.Ad} - Uzmanlık Detayı";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <span class="status-pill mb-2">Uzmanlık Detayı</span>
+        <h1 class="h3 fw-bold mb-0">@Model.Ad</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-teal px-3">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger px-3">Sil</a>
+        <a asp-action="Index" class="btn btn-outline-secondary px-3">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-secondary">Uzmanlık Adı</dt>
+            <dd class="col-sm-9 fw-semibold">@Model.Ad</dd>
+            <dt class="col-sm-3 text-secondary">Açıklama</dt>
+            <dd class="col-sm-9 mb-0">@(string.IsNullOrWhiteSpace(Model.Aciklama) ? "Belirtilmedi" : Model.Aciklama)</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4">
+        <h2 class="h5 fw-bold mb-3">Bu Uzmanlığa Sahip Veterinerler (@Model.Veterinerler.Count)</h2>
+        @if (!Model.Veterinerler.Any())
+        {
+            <div class="alert alert-light border small text-secondary mb-0">
+                Bu uzmanlık alanına henüz bir veteriner hekim atanmamış. Atamaları Veteriner detay sayfasından yapabilirsiniz.
+            </div>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush small">
+                @foreach (var v in Model.Veterinerler)
+                {
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <div>
+                            <a asp-controller="Veteriner" asp-action="Details" asp-route-id="@v.Id" class="text-decoration-none text-teal fw-semibold">@v.AdSoyad</a>
+                            <div class="text-muted">@v.Eposta</div>
+                        </div>
+                        <span class="badge @(v.AktifMi ? "text-bg-success" : "text-bg-secondary")">@(v.AktifMi ? "Aktif" : "Pasif")</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
