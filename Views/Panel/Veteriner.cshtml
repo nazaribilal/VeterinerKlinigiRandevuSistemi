@@ -42,4 +42,23 @@
             </div>
         </div>
     </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="feature-icon">@Model.RandevuSayisi</div>
+                    @if (Model.BekleyenRandevuSayisi > 0)
+                    {
+                        <span class="badge text-bg-warning">@Model.BekleyenRandevuSayisi bekliyor</span>
+                    }
+                </div>
+                <h2 class="h5 fw-bold mb-2">Randevularım</h2>
+                <p class="text-secondary small mb-4">
+                    Size atanmış randevuları görüntüleyip onaylayabilir, reddedebilir veya tamamlandı olarak işaretleyebilirsiniz.
+                </p>
+                <a asp-controller="Randevu" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Randevuları Yönet</a>
+            </div>
+        </div>
+    </div>
 </div>

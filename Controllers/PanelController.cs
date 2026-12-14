@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigiRandevuSistemi.Data;
+using VeterinerKlinigiRandevuSistemi.Models.Enums;
 using VeterinerKlinigiRandevuSistemi.Models.Identity;
 using VeterinerKlinigiRandevuSistemi.Models.ViewModels.Panel;
 using VeterinerKlinigiRandevuSistemi.Security;
@@ -101,6 +102,8 @@ public class PanelController : Controller
         var veterinerSayisi = 0;
         var uzmanlikSayisi = 0;
         var calismaSaatiSayisi = 0;
+        var randevuSayisi = 0;
+        var bekleyenRandevuSayisi = 0;
 
         if (roller.Contains(Roller.Admin))
         {
@@ -109,12 +112,31 @@ public class PanelController : Controller
             veterinerSayisi = await _dbContext.Veterinerler.AsNoTracking().CountAsync();
             uzmanlikSayisi = await _dbContext.Uzmanliklar.AsNoTracking().CountAsync();
             calismaSaatiSayisi = await _dbContext.CalismaSaatleri.AsNoTracking().CountAsync();
+            randevuSayisi = await _dbContext.Randevular.AsNoTracking().CountAsync();
+            bekleyenRandevuSayisi = await _dbContext.Randevular
+                .AsNoTracking()
+                .CountAsync(r => r.Durum == RandevuDurumu.Bekliyor);
         }
         else if (veterinerId.HasValue)
         {
             calismaSaatiSayisi = await _dbContext.CalismaSaatleri
                 .AsNoTracking()
                 .CountAsync(c => c.VeterinerId == veterinerId.Value);
+            randevuSayisi = await _dbContext.Randevular
+                .AsNoTracking()
+                .CountAsync(r => r.VeterinerId == veterinerId.Value);
+            bekleyenRandevuSayisi = await _dbContext.Randevular
+                .AsNoTracking()
+                .CountAsync(r => r.VeterinerId == veterinerId.Value && r.Durum == RandevuDurumu.Bekliyor);
+        }
+        else if (sahipId.HasValue)
+        {
+            randevuSayisi = await _dbContext.Randevular
+                .AsNoTracking()
+                .CountAsync(r => r.EvcilHayvan.EvcilHayvanSahibiId == sahipId.Value);
+            bekleyenRandevuSayisi = await _dbContext.Randevular
+                .AsNoTracking()
+                .CountAsync(r => r.EvcilHayvan.EvcilHayvanSahibiId == sahipId.Value && r.Durum == RandevuDurumu.Bekliyor);
         }
 
         return new PanelOzetViewModel
@@ -131,7 +153,9 @@ public class PanelController : Controller
             HizmetSayisi = hizmetSayisi,
             VeterinerSayisi = veterinerSayisi,
             UzmanlikSayisi = uzmanlikSayisi,
-            CalismaSaatiSayisi = calismaSaatiSayisi
+            CalismaSaatiSayisi = calismaSaatiSayisi,
+            RandevuSayisi = randevuSayisi,
+            BekleyenRandevuSayisi = bekleyenRandevuSayisi
         };
     }
 }

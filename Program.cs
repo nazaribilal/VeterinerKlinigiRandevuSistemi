@@ -6,6 +6,7 @@ using Microsoft.Extensions.WebEncoders;
 using VeterinerKlinigiRandevuSistemi.Data;
 using VeterinerKlinigiRandevuSistemi.Models.Identity;
 using VeterinerKlinigiRandevuSistemi.Security;
+using VeterinerKlinigiRandevuSistemi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,6 +69,7 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddHostedService<IdentitySeedHostedService>();
+builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 
 builder.Services.AddControllersWithViews(options =>
 {

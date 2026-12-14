@@ -80,4 +80,26 @@
             </div>
         </div>
     </div>
+
+    <div class="col-md-6 col-lg-6">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="feature-icon">@Model.RandevuSayisi</div>
+                    @if (Model.BekleyenRandevuSayisi > 0)
+                    {
+                        <span class="badge text-bg-warning">@Model.BekleyenRandevuSayisi onay bekliyor</span>
+                    }
+                </div>
+                <h2 class="h5 fw-bold mb-2">Randevularım</h2>
+                <p class="text-secondary small mb-4">
+                    Evcil hayvanlarınız için uygun saatlerden yeni randevu oluşturabilir, mevcut randevularınızın durumunu takip edebilirsiniz.
+                </p>
+                <div class="d-flex gap-2 mt-auto">
+                    <a asp-controller="Randevu" asp-action="Create" class="btn btn-teal btn-sm">Yeni Randevu Al</a>
+                    <a asp-controller="Randevu" asp-action="Index" class="btn btn-outline-secondary btn-sm">Randevularım</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

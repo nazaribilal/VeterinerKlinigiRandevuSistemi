@@ -15,4 +15,6 @@ public class PanelOzetViewModel
     public int VeterinerSayisi { get; set; }
     public int UzmanlikSayisi { get; set; }
     public int CalismaSaatiSayisi { get; set; }
+    public int RandevuSayisi { get; set; }
+    public int BekleyenRandevuSayisi { get; set; }
 }

@@ -1,0 +1,163 @@
+@model RandevuListeViewModel
+@{
+    var baslik = Model.Kapsam switch
+    {
+        RandevuErisimKapsami.Admin => "Randevu Yönetimi",
+        RandevuErisimKapsami.Veteriner => "Atanan Randevularım",
+        _ => "Randevularım"
+    };
+    ViewData["Title"] = baslik;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">@baslik</h1>
+        <p class="text-secondary mb-0">
+            @if (Model.Kapsam == RandevuErisimKapsami.Admin)
+            {
+                <span>Sistemdeki tüm randevuları görüntüleyebilir, onaylayabilir, reddedebilir, iptal edebilir veya tamamlandı olarak işaretleyebilirsiniz.</span>
+            }
+            else if (Model.Kapsam == RandevuErisimKapsami.Veteriner)
+            {
+                <span>Yalnızca size atanmış randevuları görüntüleyebilir, onaylayabilir, reddedebilir veya tamamlayabilirsiniz.</span>
+            }
+            else
+            {
+                <span>Evcil hayvanlarınız için oluşturduğunuz randevuları takip edebilir ve yeni randevu talebi oluşturabilirsiniz.</span>
+            }
+        </p>
+    </div>
+
+    @if (Model.Kapsam == RandevuErisimKapsami.Uye)
+    {
+        <a asp-action="Create" class="btn btn-teal">Yeni Randevu Oluştur</a>
+    }
+</div>
+
+@if (Model.Kapsam == RandevuErisimKapsami.Veteriner && !Model.VeterinerProfiliBagliMi)
+{
+    <div class="alert alert-warning shadow-sm">
+        Hesabınız henüz bir veteriner hekim profiliyle eşleştirilmediği için randevu listesi boş görünmektedir. Sistem yöneticisiyle iletişime geçiniz.
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="durum" class="form-label small fw-semibold text-secondary">Duruma Göre Filtrele</label>
+                <select id="durum" name="durum" class="form-select">
+                    @foreach (var secenek in Model.DurumSecenekleri)
+                    {
+                        <option value="@secenek.Value" selected="@secenek.Selected">@secenek.Text</option>
+                    }
+                </select>
+            </div>
+            @if (Model.Kapsam == RandevuErisimKapsami.Admin)
+            {
+                <div class="col-md-5">
+                    <label for="veterinerId" class="form-label small fw-semibold text-secondary">Veterinere Göre Filtrele</label>
+                    <select id="veterinerId" name="veterinerId" class="form-select">
+                        @foreach (var secenek in Model.VeterinerSecenekleri)
+                        {
+                            <option value="@secenek.Value" selected="@secenek.Selected">@secenek.Text</option>
+                        }
+                    </select>
+                </div>
+            }
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-teal flex-grow-1">Filtrele</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Randevular.Count == 0)
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-5 text-center">
+            <h2 class="h5 fw-bold mb-2">Kayıtlı randevu bulunamadı</h2>
+            <p class="text-secondary mb-3">
+                @if (Model.Kapsam == RandevuErisimKapsami.Uye)
+                {
+                    <span>Seçili filtrelere uygun randevu kaydınız yok. Evcil hayvanınız için hemen yeni bir randevu oluşturabilirsiniz.</span>
+                }
+                else
+                {
+                    <span>Seçili filtrelere uygun randevu kaydı bulunmamaktadır.</span>
+                }
+            </p>
+            @if (Model.Kapsam == RandevuErisimKapsami.Uye)
+            {
+                <a asp-action="Create" class="btn btn-teal">Randevu Oluştur</a>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih / Saat</th>
+                        <th>Evcil Hayvan</th>
+                        @if (Model.Kapsam != RandevuErisimKapsami.Uye)
+                        {
+                            <th>Sahip</th>
+                        }
+                        <th>Klinik / Hizmet</th>
+                        @if (Model.Kapsam != RandevuErisimKapsami.Veteriner)
+                        {
+                            <th>Veteriner Hekim</th>
+                        }
+                        <th>Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Randevular)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@item.BaslangicTarihSaat.ToString("dd.MM.yyyy")</div>
+                                <div class="small text-secondary">
+                                    @item.BaslangicTarihSaat.ToString("HH:mm") - @item.BitisTarihSaat.ToString("HH:mm") (@item.SureDakika dk)
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.EvcilHayvanAd</div>
+                                <div class="small text-secondary">@item.EvcilHayvanTur</div>
+                            </td>
+                            @if (Model.Kapsam != RandevuErisimKapsami.Uye)
+                            {
+                                <td>
+                                    <div>@item.SahipAdSoyad</div>
+                                    <div class="small text-secondary">@item.SahipTelefon</div>
+                                </td>
+                            }
+                            <td>
+                                <div class="fw-semibold">@item.HizmetAd</div>
+                                <div class="small text-secondary">@item.KlinikAd &middot; @item.Ucret.ToString("N2") TL</div>
+                            </td>
+                            @if (Model.Kapsam != RandevuErisimKapsami.Veteriner)
+                            {
+                                <td>@item.VeterinerAdSoyad</td>
+                            }
+                            <td>
+                                <span class="badge @RandevuDurumYardimcisi.RozetSinifi(item.Durum)">
+                                    @RandevuDurumYardimcisi.Etiket(item.Durum)
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

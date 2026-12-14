@@ -1,0 +1,123 @@
+@model RandevuDetayViewModel
+@{
+    ViewData["Title"] = $"Randevu #{Model.Randevu.Id}";
+    var r = Model.Randevu;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h1 class="h3 fw-bold mb-0">Randevu #@r.Id</h1>
+            <span class="badge @RandevuDurumYardimcisi.RozetSinifi(r.Durum)">
+                @RandevuDurumYardimcisi.Etiket(r.Durum)
+            </span>
+        </div>
+        <p class="text-secondary mb-0">
+            @r.BaslangicTarihSaat.ToString("dd.MM.yyyy HH:mm") - @r.BitisTarihSaat.ToString("HH:mm") (@r.SureDakika dakika)
+        </p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Randevu Listesine Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Randevu Bilgileri</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-secondary">Evcil Hayvan</dt>
+                    <dd class="col-sm-8 fw-semibold">@r.EvcilHayvanAd (@r.EvcilHayvanTur)</dd>
+
+                    <dt class="col-sm-4 text-secondary">Hayvan Sahibi</dt>
+                    <dd class="col-sm-8">@r.SahipAdSoyad &middot; @r.SahipTelefon</dd>
+
+                    <dt class="col-sm-4 text-secondary">Klinik</dt>
+                    <dd class="col-sm-8">@r.KlinikAd</dd>
+
+                    <dt class="col-sm-4 text-secondary">Hizmet</dt>
+                    <dd class="col-sm-8">@r.HizmetAd (@r.SureDakika dk &middot; @r.Ucret.ToString("N2") TL)</dd>
+
+                    <dt class="col-sm-4 text-secondary">Veteriner Hekim</dt>
+                    <dd class="col-sm-8">@r.VeterinerAdSoyad</dd>
+
+                    <dt class="col-sm-4 text-secondary">Tarih ve Saat</dt>
+                    <dd class="col-sm-8">@r.BaslangicTarihSaat.ToString("dd.MM.yyyy HH:mm") - @r.BitisTarihSaat.ToString("HH:mm")</dd>
+
+                    <dt class="col-sm-4 text-secondary">Randevu Notu</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(r.Aciklama) ? "Belirtilmedi" : r.Aciklama)</dd>
+
+                    @if (!string.IsNullOrWhiteSpace(r.DurumNotu))
+                    {
+                        <dt class="col-sm-4 text-secondary">Durum Notu</dt>
+                        <dd class="col-sm-8">@r.DurumNotu</dd>
+                    }
+
+                    <dt class="col-sm-4 text-secondary">Oluşturulma</dt>
+                    <dd class="col-sm-8">@r.OlusturulmaTarihi.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Durum İşlemleri</h2>
+
+                @if (!Model.OnaylayabilirMi && !Model.ReddedebilirMi && !Model.TamamlayabilirMi && !Model.IptalEdebilirMi)
+                {
+                    <div class="alert alert-light border mb-0 text-secondary">
+                        Bu randevu şu an <strong>@RandevuDurumYardimcisi.Etiket(r.Durum)</strong> durumundadır ve rolünüzle yapılabilecek ek bir durum geçişi bulunmamaktadır.
+                    </div>
+                }
+                else
+                {
+                    <div class="vstack gap-3">
+                        @if (Model.OnaylayabilirMi)
+                        {
+                            <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="border rounded-3 p-3 bg-light">
+                                @Html.AntiForgeryToken()
+                                <label for="onayNotu" class="form-label small fw-semibold">Onay Notu (İsteğe bağlı)</label>
+                                <input id="onayNotu" name="durumNotu" type="text" maxlength="500" class="form-control form-control-sm mb-2" placeholder="Örn: Randevunuz onaylandı." />
+                                <button type="submit" class="btn btn-teal btn-sm w-100">Randevuyu Onayla</button>
+                            </form>
+                        }
+
+                        @if (Model.ReddedebilirMi)
+                        {
+                            <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="border rounded-3 p-3 bg-light"
+                                  onsubmit="return confirm('Bu randevu talebini reddetmek istediğinize emin misiniz?');">
+                                @Html.AntiForgeryToken()
+                                <label for="redNotu" class="form-label small fw-semibold">Reddetme Nedeni (İsteğe bağlı)</label>
+                                <input id="redNotu" name="durumNotu" type="text" maxlength="500" class="form-control form-control-sm mb-2" placeholder="Örn: Hekim acil ameliyatta." />
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">Randevuyu Reddet</button>
+                            </form>
+                        }
+
+                        @if (Model.TamamlayabilirMi)
+                        {
+                            <form asp-action="Tamamla" asp-route-id="@r.Id" method="post" class="border rounded-3 p-3 bg-light"
+                                  onsubmit="return confirm('Bu randevuyu tamamlandı olarak işaretlemek istediğinize emin misiniz?');">
+                                @Html.AntiForgeryToken()
+                                <label for="tamamlaNotu" class="form-label small fw-semibold">Tamamlama Notu (İsteğe bağlı)</label>
+                                <input id="tamamlaNotu" name="durumNotu" type="text" maxlength="500" class="form-control form-control-sm mb-2" placeholder="Örn: Muayene tamamlandı." />
+                                <button type="submit" class="btn btn-success btn-sm w-100">Tamamlandı Olarak İşaretle</button>
+                            </form>
+                        }
+
+                        @if (Model.IptalEdebilirMi)
+                        {
+                            <form asp-action="IptalEt" asp-route-id="@r.Id" method="post" class="border rounded-3 p-3 bg-light"
+                                  onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                                @Html.AntiForgeryToken()
+                                <label for="iptalNotu" class="form-label small fw-semibold">İptal Nedeni (İsteğe bağlı)</label>
+                                <input id="iptalNotu" name="durumNotu" type="text" maxlength="500" class="form-control form-control-sm mb-2" placeholder="Örn: Plan değişikliği." />
+                                <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Randevuyu İptal Et</button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
