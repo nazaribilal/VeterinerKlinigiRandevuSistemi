@@ -1,9 +1,12 @@
 using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.WebEncoders;
+using Microsoft.OpenApi;
 using VeterinerKlinigiRandevuSistemi.Data;
+using VeterinerKlinigiRandevuSistemi.Models.Dtos.Api;
 using VeterinerKlinigiRandevuSistemi.Models.Identity;
 using VeterinerKlinigiRandevuSistemi.Security;
 using VeterinerKlinigiRandevuSistemi.Services;
@@ -51,6 +54,42 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromHours(2);
+
+    options.Events.OnRedirectToLogin = async context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.ContentType = "application/json; charset=utf-8";
+            await context.Response.WriteAsync(JsonSerializer.Serialize(new ApiHataYanitiDto
+            {
+                DurumKodu = StatusCodes.Status401Unauthorized,
+                HataKodu = nameof(ServisHataKodu.Yetkisiz),
+                Mesaj = "Bu API kaynağına erişmek için oturum açmalısınız."
+            }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+            return;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+    };
+
+    options.Events.OnRedirectToAccessDenied = async context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "application/json; charset=utf-8";
+            await context.Response.WriteAsync(JsonSerializer.Serialize(new ApiHataYanitiDto
+            {
+                DurumKodu = StatusCodes.Status403Forbidden,
+                HataKodu = nameof(ServisHataKodu.Yetkisiz),
+                Mesaj = "Bu işlem için yetkiniz bulunmamaktadır."
+            }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+            return;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+    };
 });
 
 builder.Services.AddAuthorization(options =>
@@ -70,11 +109,44 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddHostedService<IdentitySeedHostedService>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
+builder.Services.AddScoped<IAsiTakvimiServisi, AsiTakvimiServisi>();
+
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+});
 
 builder.Services.AddControllersWithViews(options =>
 {
     options.ModelBinderProviders.Insert(0, new EsnekOndalikModelBinderProvider());
 });
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen(options =>
+    {
+        options.SwaggerDoc("v1", new OpenApiInfo
+        {
+            Title = "Veteriner Kliniği Randevu ve Hasta Takip Sistemi API",
+            Version = "v1",
+            Description = "Klinik, veteriner, aşı takvimi, randevu ve raporlama REST API uçları. Cookie Authentication ile korunan POST istekleri için önce /Account/Login ile oturum açın, GET /api/guvenlik/antiforgery-token ile token alın ve Authorize menüsünden X-CSRF-TOKEN başlığına girin."
+        });
+
+        options.AddSecurityDefinition("CsrfToken", new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.ApiKey,
+            In = ParameterLocation.Header,
+            Name = "X-CSRF-TOKEN",
+            Description = "GET /api/guvenlik/antiforgery-token yanıtındaki requestToken değeri"
+        });
+
+        options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("CsrfToken", document)] = []
+        });
+    });
+}
 builder.Services.Configure<WebEncoderOptions>(options =>
 {
     options.TextEncoderSettings = new TextEncoderSettings(
@@ -86,7 +158,17 @@ builder.Services.Configure<WebEncoderOptions>(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Veteriner Kliniği API v1");
+        options.DocumentTitle = "Veteriner Kliniği API - Swagger";
+        options.UseRequestInterceptor("(req) => { req.credentials = 'include'; return req; }");
+    });
+}
+else
 {
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
@@ -100,6 +182,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+app.MapControllers();
 
 app.MapControllerRoute(
     name: "default",
