@@ -102,13 +102,13 @@ public class RandevuServisi : IRandevuServisi
         }
 
         var gunBaslangic = tarih.ToDateTime(TimeOnly.MinValue);
-        var gunBitis = gunBaslangic.AddDays(1);
+        var sonrakiGun = tarih < DateOnly.MaxValue ? gunBaslangic.AddDays(1) : (DateTime?)null;
 
         var doluRandevular = await _dbContext.Randevular
             .AsNoTracking()
             .Where(r => veterinerIdleri.Contains(r.VeterinerId)
                         && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
-                        && r.BaslangicTarihSaat < gunBitis
+                        && (!sonrakiGun.HasValue || r.BaslangicTarihSaat < sonrakiGun.Value)
                         && r.BitisTarihSaat > gunBaslangic)
             .Select(r => new
             {
@@ -281,14 +281,14 @@ public class RandevuServisi : IRandevuServisi
         }
 
         var sureDakika = hizmet.SureDakika;
-        var bitis = baslangic.AddMinutes(sureDakika);
-
-        if (bitis.Date != baslangic.Date)
+        if (TimeSpan.FromDays(1) - baslangic.TimeOfDay <= TimeSpan.FromMinutes(sureDakika))
         {
             return ServisSonucu<RandevuOzetDto>.Hata(
                 ServisHataKodu.Dogrulama,
                 "Randevu bitiş saati aynı gün içinde kalmalıdır.");
         }
+
+        var bitis = baslangic.AddMinutes(sureDakika);
 
         var baslangicSaat = baslangic.TimeOfDay;
         var bitisSaat = bitis.TimeOfDay;
@@ -582,6 +582,13 @@ public class RandevuServisi : IRandevuServisi
             return ServisSonucu<RandevuOzetDto>.Hata(
                 ServisHataKodu.Dogrulama,
                 $"Durum notu en fazla {MaksimumNotUzunlugu} karakter olabilir.");
+        }
+
+        if (!adminMi && string.IsNullOrWhiteSpace(islemYapanKullaniciId))
+        {
+            return ServisSonucu<RandevuOzetDto>.Hata(
+                ServisHataKodu.Bulunamadi,
+                "Randevu kaydı bulunamadı.");
         }
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
@@ -881,9 +888,18 @@ public class RandevuServisi : IRandevuServisi
     {
         var temel = _dbContext.Randevular.AsNoTracking();
 
+        if (kapsam == RandevuErisimKapsami.Admin)
+        {
+            return temel;
+        }
+
+        if (string.IsNullOrWhiteSpace(kullaniciId))
+        {
+            return temel.Where(_ => false);
+        }
+
         return kapsam switch
         {
-            RandevuErisimKapsami.Admin => temel,
             RandevuErisimKapsami.Veteriner => temel.Where(r => r.Veteriner.KullaniciId == kullaniciId),
             _ => temel.Where(r => r.EvcilHayvan.EvcilHayvanSahibi.KullaniciId == kullaniciId)
         };
@@ -895,6 +911,11 @@ public class RandevuServisi : IRandevuServisi
         bool adminMi,
         CancellationToken cancellationToken)
     {
+        if (!adminMi && string.IsNullOrWhiteSpace(islemYapanKullaniciId))
+        {
+            return Task.FromResult<Randevu?>(null);
+        }
+
         var sorgu = _dbContext.Randevular.Where(r => r.Id == randevuId);
         if (!adminMi)
         {

@@ -1,10 +1,13 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.WebEncoders;
 using Microsoft.OpenApi;
+using ModelContextProtocol.AspNetCore;
+using ModelContextProtocol.Protocol;
 using VeterinerKlinigiRandevuSistemi.Data;
 using VeterinerKlinigiRandevuSistemi.Models.Dtos.Api;
 using VeterinerKlinigiRandevuSistemi.Models.Identity;
@@ -92,6 +95,11 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpBearerAuthenticationHandler>(
+        McpBearerAuthenticationHandler.SemaAdi,
+        _ => { });
+
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(YetkiPolitikalari.SadeceAdmin, policy =>
@@ -105,11 +113,38 @@ builder.Services.AddAuthorization(options =>
 
     options.AddPolicy(YetkiPolitikalari.GirisYapmisKullanici, policy =>
         policy.RequireAuthenticatedUser());
+
+    options.AddPolicy(YetkiPolitikalari.McpErisim, policy =>
+        policy.AddAuthenticationSchemes(McpBearerAuthenticationHandler.SemaAdi)
+            .RequireAuthenticatedUser()
+            .RequireRole(Roller.Admin, Roller.Veteriner, Roller.Uye));
+
+    options.AddPolicy(YetkiPolitikalari.McpSadeceUye, policy =>
+        policy.AddAuthenticationSchemes(McpBearerAuthenticationHandler.SemaAdi)
+            .RequireAuthenticatedUser()
+            .RequireRole(Roller.Uye)
+            .RequireAssertion(context =>
+                !context.User.IsInRole(Roller.Admin) && !context.User.IsInRole(Roller.Veteriner)));
 });
 
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddHostedService<IdentitySeedHostedService>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 builder.Services.AddScoped<IAsiTakvimiServisi, AsiTakvimiServisi>();
+builder.Services.AddScoped<IMcpTokenServisi, McpTokenServisi>();
+
+builder.Services
+    .AddMcpServer(options =>
+    {
+        options.ServerInfo = new Implementation
+        {
+            Name = "VeterinerKlinigiMcpServer",
+            Version = "1.0.0"
+        };
+    })
+    .WithHttpTransport()
+    .AddAuthorizationFilters()
+    .WithToolsFromAssembly();
 
 builder.Services.AddAntiforgery(options =>
 {
@@ -183,6 +218,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapControllers();
+app.MapMcp("/mcp").RequireAuthorization(YetkiPolitikalari.McpErisim);
 
 app.MapControllerRoute(
     name: "default",
