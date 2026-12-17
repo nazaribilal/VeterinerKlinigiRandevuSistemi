@@ -5,11 +5,18 @@
 
 <div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body p-4 p-md-5">
-        <span class="status-pill mb-2">Yetki: Admin</span>
-        <h1 class="h3 fw-bold mb-2">Admin Paneli</h1>
-        <p class="text-secondary mb-0">
-            Hoş geldiniz, <strong>@Model.AdSoyad</strong> (@Model.Eposta). Klinik, hizmet, veteriner, uzmanlık ve çalışma saatlerini buradan yönetebilirsiniz.
-        </p>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+            <div>
+                <span class="status-pill mb-2">Yetki: Admin</span>
+                <h1 class="h3 fw-bold mb-2">Admin Paneli</h1>
+                <p class="text-secondary mb-0">
+                    Hoş geldiniz, <strong>@Model.AdSoyad</strong> (@Model.Eposta). Klinik, hizmet, veteriner, uzmanlık ve çalışma saatlerini buradan yönetebilirsiniz.
+                </p>
+            </div>
+            <button type="button" class="btn btn-teal btn-sm px-3" data-bs-toggle="offcanvas" data-bs-target="#klinikAsistanPanel">
+                AI Asistan
+            </button>
+        </div>
     </div>
 </div>
 
@@ -65,6 +72,17 @@
                 <h2 class="h5 fw-bold mb-2">Çalışma Saatleri</h2>
                 <p class="text-secondary small mb-4">Veteriner hekimlerin haftalık müsaitlik aralıklarını çakışmasız planlayın.</p>
                 <a asp-controller="CalismaSaati" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Saatleri Yönet</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 feature-card bg-white shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="feature-icon mb-3">@Model.KullaniciSayisi</div>
+                <h2 class="h5 fw-bold mb-2">Kullanıcı Yönetimi</h2>
+                <p class="text-secondary small mb-4">Üye, Veteriner ve Admin hesaplarını oluşturun, rol ve durumlarını güvenli şekilde yönetin.</p>
+                <a asp-controller="KullaniciYonetimi" asp-action="Index" class="btn btn-teal btn-sm mt-auto">Kullanıcıları Yönet</a>
             </div>
         </div>
     </div>

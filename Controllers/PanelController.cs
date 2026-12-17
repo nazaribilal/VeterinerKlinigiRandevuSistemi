@@ -104,6 +104,7 @@ public class PanelController : Controller
         var calismaSaatiSayisi = 0;
         var randevuSayisi = 0;
         var bekleyenRandevuSayisi = 0;
+        var kullaniciSayisi = 0;
 
         if (roller.Contains(Roller.Admin))
         {
@@ -116,6 +117,7 @@ public class PanelController : Controller
             bekleyenRandevuSayisi = await _dbContext.Randevular
                 .AsNoTracking()
                 .CountAsync(r => r.Durum == RandevuDurumu.Bekliyor);
+            kullaniciSayisi = await _dbContext.Users.AsNoTracking().CountAsync();
         }
         else if (veterinerId.HasValue)
         {
@@ -155,7 +157,8 @@ public class PanelController : Controller
             UzmanlikSayisi = uzmanlikSayisi,
             CalismaSaatiSayisi = calismaSaatiSayisi,
             RandevuSayisi = randevuSayisi,
-            BekleyenRandevuSayisi = bekleyenRandevuSayisi
+            BekleyenRandevuSayisi = bekleyenRandevuSayisi,
+            KullaniciSayisi = kullaniciSayisi
         };
     }
 }

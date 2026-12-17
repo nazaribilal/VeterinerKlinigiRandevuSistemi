@@ -7,7 +7,7 @@
     <div class="card-body p-4 p-md-5">
         <span class="status-pill mb-2">Hesap Bilgileri</span>
         <h1 class="h3 fw-bold mb-3">@Model.AdSoyad</h1>
-        <dl class="row mb-0 small">
+        <dl class="row mb-4 small">
             <dt class="col-sm-3 text-secondary">E-posta</dt>
             <dd class="col-sm-9">@Model.Eposta</dd>
             <dt class="col-sm-3 text-secondary">Roller</dt>
@@ -17,5 +17,8 @@
             <dt class="col-sm-3 text-secondary">Veteriner Profili</dt>
             <dd class="col-sm-9">@(Model.VeterinerId.HasValue ? $"Bağlı (#{Model.VeterinerId.Value})" : "Yok")</dd>
         </dl>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-teal btn-sm px-3">Şifre Değiştir</a>
+        </div>
     </div>
 </div>

@@ -1,0 +1,182 @@
+@model VeterinerKlinigiRandevuSistemi.Models.ViewModels.Yonetim.KullaniciDetayViewModel
+@{
+    ViewData["Title"] = "Kullanıcı Yönetimi - Detay";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <span class="status-pill mb-2">Kullanıcı Detayı</span>
+        <h1 class="h3 fw-bold mb-0">@Model.AdSoyad</h1>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Kullanıcı Listesine Dön</a>
+</div>
+
+@if (TempData["YeniHesapGeciciSifre"] is string geciciSifre)
+{
+    <div class="alert alert-warning border shadow-sm mb-4" role="alert">
+        <h2 class="h6 fw-bold mb-2">Tek Seferlik Başlangıç / Geçici Giriş Bilgileri</h2>
+        <p class="small mb-2">
+            Bu şifre güvenlik nedeniyle <strong>yalnızca bu sayfada bir kez</strong> gösterilir. Sayfa yenilendiğinde kaybolur; mevcut şifreler hiçbir zaman görüntülenemez.
+        </p>
+        <ul class="list-unstyled small mb-0">
+            <li><strong>Kullanıcı:</strong> @TempData["YeniHesapAdSoyad"] (@TempData["YeniHesapRol"])</li>
+            <li><strong>E-posta:</strong> <code>@TempData["YeniHesapEposta"]</code></li>
+            <li><strong>Geçici Şifre:</strong> <code>@geciciSifre</code></li>
+        </ul>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold mb-3">Hesap Bilgileri</h2>
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4 text-secondary">Ad Soyad</dt>
+                    <dd class="col-sm-8 fw-medium">@Model.AdSoyad</dd>
+
+                    <dt class="col-sm-4 text-secondary">E-posta</dt>
+                    <dd class="col-sm-8">@Model.Eposta</dd>
+
+                    <dt class="col-sm-4 text-secondary">Roller</dt>
+                    <dd class="col-sm-8">
+                        @foreach (var rol in Model.Roller)
+                        {
+                            <span class="badge rounded-pill text-bg-light border text-teal me-1">@Roller.GorunenAd(rol)</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4 text-secondary">Hesap Durumu</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.AktifMi)
+                        {
+                            <span class="badge text-bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-danger">Pasif (Kilitli)</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4 text-secondary">Sahip Profili</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.EvcilHayvanSahibiId.HasValue)
+                        {
+                            <span>Bağlı (#@Model.EvcilHayvanSahibiId.Value &middot; @Model.EvcilHayvanSayisi hayvan)</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Yok</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4 text-secondary">Veteriner Profili</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.VeterinerId.HasValue)
+                        {
+                            <span>
+                                Bağlı (#@Model.VeterinerId.Value &middot; @Model.VeterinerKlinikAdi &middot; @Model.VeterinerRandevuSayisi randevu)
+                                <a asp-controller="Veteriner" asp-action="Details" asp-route-id="@Model.VeterinerId.Value" class="ms-1 small">Detay</a>
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Yok</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4 text-secondary">Kayıt Tarihi</dt>
+                    <dd class="col-sm-8 mb-0">@Model.OlusturulmaTarihi.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4 d-flex flex-column gap-4">
+                <div>
+                    <h2 class="h5 fw-bold mb-2">Rol Yönetimi</h2>
+                    @if (Model.KendiHesabiMi || Model.SonAktifAdminMi)
+                    {
+                        <p class="small text-secondary mb-0">
+                            @(Model.KendiHesabiMi
+                                ? "Kendi Admin hesabınızın rolünü değiştiremezsiniz."
+                                : "Sistemdeki son aktif Admin hesabının Admin rolü kaldırılamaz.")
+                        </p>
+                    }
+                    else
+                    {
+                        <form asp-action="RolDegistir" method="post" class="row g-2 align-items-center">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <div class="col-sm-7">
+                                <select name="yeniRol" asp-items="Model.RolSecenekleri" class="form-select form-select-sm"></select>
+                            </div>
+                            <div class="col-sm-5 d-grid">
+                                <button type="submit" class="btn btn-teal btn-sm">Rolü Güncelle</button>
+                            </div>
+                        </form>
+                    }
+                </div>
+
+                <hr class="my-0" />
+
+                <div>
+                    <h2 class="h6 fw-bold mb-2">Şifre ve Hesap Durumu</h2>
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (Model.KendiHesabiMi)
+                        {
+                            <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-outline-secondary btn-sm">
+                                Kendi Şifremi Değiştir
+                            </a>
+                        }
+                        else
+                        {
+                            <form asp-action="GeciciSifreOlustur" method="post"
+                                  onsubmit="return confirm('Bu kullanıcı için yeni geçici şifre oluşturulsun mu? Mevcut şifre geçersiz olacaktır.');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">Yeni Geçici Şifre Oluştur</button>
+                            </form>
+
+                            @if (!Model.SonAktifAdminMi)
+                            {
+                                <form asp-action="DurumDegistir" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@Model.Id" />
+                                    <button type="submit" class="btn @(Model.AktifMi ? "btn-outline-warning" : "btn-outline-success") btn-sm">
+                                        @(Model.AktifMi ? "Hesabı Pasifleştir" : "Hesabı Aktifleştir")
+                                    </button>
+                                </form>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <hr class="my-0" />
+
+                <div>
+                    <h2 class="h6 fw-bold text-danger mb-2">Tehlikeli İşlem</h2>
+                    @if (Model.KendiHesabiMi || Model.SonAktifAdminMi)
+                    {
+                        <p class="small text-secondary mb-0">
+                            @(Model.KendiHesabiMi
+                                ? "Kendi Admin hesabınızı silemezsiniz."
+                                : "Sistemdeki son aktif Admin hesabı silinemez.")
+                        </p>
+                    }
+                    else
+                    {
+                        <form asp-action="Sil" method="post"
+                              onsubmit="return confirm('Bu kullanıcı hesabı kalıcı olarak silinsin mi? İlişkili klinik/hayvan kayıtları varsa silme engellenecektir.');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Kullanıcı Hesabını Sil</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

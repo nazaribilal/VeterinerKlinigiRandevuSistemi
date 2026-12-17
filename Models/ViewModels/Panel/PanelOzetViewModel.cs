@@ -17,4 +17,5 @@ public class PanelOzetViewModel
     public int CalismaSaatiSayisi { get; set; }
     public int RandevuSayisi { get; set; }
     public int BekleyenRandevuSayisi { get; set; }
+    public int KullaniciSayisi { get; set; }
 }

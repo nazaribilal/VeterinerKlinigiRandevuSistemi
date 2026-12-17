@@ -9,6 +9,7 @@ using Microsoft.OpenApi;
 using ModelContextProtocol.AspNetCore;
 using ModelContextProtocol.Protocol;
 using VeterinerKlinigiRandevuSistemi.Data;
+using VeterinerKlinigiRandevuSistemi.Mcp;
 using VeterinerKlinigiRandevuSistemi.Models.Dtos.Api;
 using VeterinerKlinigiRandevuSistemi.Models.Identity;
 using VeterinerKlinigiRandevuSistemi.Security;
@@ -46,6 +47,12 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddDefaultTokenProviders()
 .AddErrorDescriber<TurkishIdentityErrorDescriber>();
 
+// Pasifleştirme, rol değişikliği ve şifre sıfırlama sonrasında mevcut Cookie oturumlarını anında geçersiz kıl.
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.Zero;
+});
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
@@ -57,6 +64,25 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromHours(2);
+
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        await SecurityStampValidator.ValidatePrincipalAsync(context);
+        if (context.Principal is null)
+        {
+            return;
+        }
+
+        var userManager = context.HttpContext.RequestServices
+            .GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await userManager.GetUserAsync(context.Principal);
+
+        if (user is null || await userManager.IsLockedOutAsync(user))
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+        }
+    };
 
     options.Events.OnRedirectToLogin = async context =>
     {
@@ -129,9 +155,12 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHostedService<IdentitySeedHostedService>();
+builder.Services.AddHostedService<DemoVeriSeedHostedService>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 builder.Services.AddScoped<IAsiTakvimiServisi, AsiTakvimiServisi>();
 builder.Services.AddScoped<IMcpTokenServisi, McpTokenServisi>();
+builder.Services.AddScoped<VeterinerKlinigiMcpTools>();
+builder.Services.AddScoped<IAsistanServisi, AsistanServisi>();
 
 builder.Services
     .AddMcpServer(options =>
@@ -200,7 +229,7 @@ if (app.Environment.IsDevelopment())
     {
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "Veteriner Kliniği API v1");
         options.DocumentTitle = "Veteriner Kliniği API - Swagger";
-        options.UseRequestInterceptor("(req) => { req.credentials = 'include'; return req; }");
+        options.UseRequestInterceptor("(req) => { req.credentials = 'include'; const m = (req.method || 'GET').toUpperCase(); if (m !== 'GET' && m !== 'HEAD' && m !== 'OPTIONS') { const hasCsrf = Object.keys(req.headers || {}).some(k => k.toLowerCase() === 'x-csrf-token' && req.headers[k]); if (!hasCsrf) { return fetch('/api/guvenlik/antiforgery-token', { credentials: 'include' }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.requestToken) { req.headers = req.headers || {}; req.headers['X-CSRF-TOKEN'] = d.requestToken; } return req; }); } } return req; }");
     });
 }
 else

@@ -14,11 +14,14 @@
         var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
         var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
         var isAuthenticated = User.Identity?.IsAuthenticated == true;
-        var rolEtiketi = User.IsInRole(Roller.Admin)
+        var isAdmin = isAuthenticated && User.IsInRole(Roller.Admin);
+        var isVeteriner = isAuthenticated && !isAdmin && User.IsInRole(Roller.Veteriner);
+        var isUye = isAuthenticated && !isAdmin && !isVeteriner && User.IsInRole(Roller.Uye);
+        var rolEtiketi = isAdmin
             ? Roller.GorunenAd(Roller.Admin)
-            : User.IsInRole(Roller.Veteriner)
+            : isVeteriner
                 ? Roller.GorunenAd(Roller.Veteriner)
-                : User.IsInRole(Roller.Uye)
+                : isUye
                     ? Roller.GorunenAd(Roller.Uye)
                     : string.Empty;
     }
@@ -40,96 +43,116 @@
                 </button>
                 <div class="collapse navbar-collapse" id="mainNavbar">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
-                        <li class="nav-item">
-                            <a class="nav-link @(currentController == "Home" && currentAction == "Index" ? "active fw-semibold text-teal" : "text-dark")"
-                               asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" href="/#ozellikler">Sistem Özellikleri</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(currentController == "Home" && currentAction == "Privacy" ? "active fw-semibold text-teal" : "text-dark")"
-                               asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
-                        </li>
-                        @if (isAuthenticated)
+                        @if (!isAuthenticated)
                         {
-                            @if (User.IsInRole(Roller.Admin))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Panel" && currentAction == "Admin" ? "active fw-semibold text-teal" : "text-dark")"
-                                       asp-controller="Panel" asp-action="Admin">Admin Paneli</a>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle @(currentController is "Klinik" or "Hizmet" or "Veteriner" or "Uzmanlik" or "CalismaSaati" or "Randevu" ? "active fw-semibold text-teal" : "text-dark")"
-                                       href="#" id="adminYonetimMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        Yönetim
-                                    </a>
-                                    <ul class="dropdown-menu shadow-sm border-0" aria-labelledby="adminYonetimMenu">
-                                        <li><a class="dropdown-item" asp-controller="Klinik" asp-action="Index">Klinikler</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Uzmanlik" asp-action="Index">Uzmanlık Alanları</a></li>
-                                        <li><hr class="dropdown-divider" /></li>
-                                        <li><a class="dropdown-item" asp-controller="CalismaSaati" asp-action="Index">Çalışma Saatleri</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Randevu" asp-action="Index">Randevular</a></li>
-                                    </ul>
-                                </li>
-                            }
-                            @if (User.IsInRole(Roller.Veteriner) && !User.IsInRole(Roller.Admin))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Panel" && currentAction == "Veteriner" ? "active fw-semibold text-teal" : "text-dark")"
-                                       asp-controller="Panel" asp-action="Veteriner">Veteriner Paneli</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Randevu" ? "active fw-semibold text-teal" : "text-dark")"
-                                       asp-controller="Randevu" asp-action="Index">Randevularım</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link @(currentController == "CalismaSaati" ? "active fw-semibold text-teal" : "text-dark")"
-                                       asp-controller="CalismaSaati" asp-action="Index">Çalışma Saatlerim</a>
-                                </li>
-                            }
-                            @if (User.IsInRole(Roller.Uye))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Panel" && currentAction == "Uye" ? "active fw-semibold text-teal" : "text-dark")"
-                                       asp-controller="Panel" asp-action="Uye">Üye Paneli</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Randevu" ? "active fw-semibold text-teal" : "text-dark")"
-                                       asp-controller="Randevu" asp-action="Index">Randevularım</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link @(currentController == "EvcilHayvan" ? "active fw-semibold text-teal" : "text-dark")"
-                                       asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlarım</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link @(currentController == "AsiKaydi" ? "active fw-semibold text-teal" : "text-dark")"
-                                       asp-controller="AsiKaydi" asp-action="Index">Aşılar</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link @(currentController == "MuayeneNotu" ? "active fw-semibold text-teal" : "text-dark")"
-                                       asp-controller="MuayeneNotu" asp-action="Index">Muayene Notları</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link @(currentController == "SahipProfil" ? "active fw-semibold text-teal" : "text-dark")"
-                                       asp-controller="SahipProfil" asp-action="Index">Profilim</a>
-                                </li>
-                            }
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Home" && currentAction == "Index" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Home" && currentAction == "KlinikVeHizmetler" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-area="" asp-controller="Home" asp-action="KlinikVeHizmetler">Klinik ve Hizmetler</a>
+                            </li>
+                        }
+                        else if (isAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Panel" && currentAction == "Admin" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="Panel" asp-action="Admin">Admin Paneli</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Klinik" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="Klinik" asp-action="Index">Klinik Yönetimi</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Hizmet" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="Hizmet" asp-action="Index">Hizmet Yönetimi</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Veteriner" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="Veteriner" asp-action="Index">Veteriner Yönetimi</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "KullaniciYonetimi" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="KullaniciYonetimi" asp-action="Index">Kullanıcı Yönetimi</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @(currentController is "Uzmanlik" or "CalismaSaati" or "Randevu" ? "active fw-semibold text-teal" : "text-dark")"
+                                   href="#" id="adminDigerMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Randevu ve Diğer
+                                </a>
+                                <ul class="dropdown-menu shadow-sm border-0" aria-labelledby="adminDigerMenu">
+                                    <li><a class="dropdown-item" asp-controller="Randevu" asp-action="Index">Randevular</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Uzmanlik" asp-action="Index">Uzmanlık Alanları</a></li>
+                                    <li><a class="dropdown-item" asp-controller="CalismaSaati" asp-action="Index">Çalışma Saatleri</a></li>
+                                </ul>
+                            </li>
+                        }
+                        else if (isVeteriner)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Panel" && currentAction == "Veteriner" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="Panel" asp-action="Veteriner">Veteriner Paneli</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Randevu" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="Randevu" asp-action="Index">Randevularım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "MuayeneNotu" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="MuayeneNotu" asp-action="Create">Muayene İşlemleri</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "CalismaSaati" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="CalismaSaati" asp-action="Index">Çalışma Saatlerim</a>
+                            </li>
+                        }
+                        else if (isUye)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Panel" && currentAction == "Uye" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="Panel" asp-action="Uye">Üye Paneli</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "EvcilHayvan" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "AsiKaydi" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="AsiKaydi" asp-action="Index">Aşı Kayıtlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Randevu" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="Randevu" asp-action="Index">Randevularım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "MuayeneNotu" ? "active fw-semibold text-teal" : "text-dark")"
+                                   asp-controller="MuayeneNotu" asp-action="Index">Muayene Notları</a>
+                            </li>
                         }
                     </ul>
 
                     <div class="d-flex align-items-center flex-wrap gap-2 mt-2 mt-lg-0">
                         @if (isAuthenticated)
                         {
-                            <a asp-controller="Panel" asp-action="Profil" class="text-decoration-none text-dark small d-inline-flex align-items-center gap-2 me-1">
-                                <span>@User.Identity?.Name</span>
-                                @if (!string.IsNullOrEmpty(rolEtiketi))
-                                {
-                                    <span class="badge rounded-pill text-bg-light border text-teal">@rolEtiketi</span>
-                                }
-                            </a>
+                            @if (isUye)
+                            {
+                                <a asp-controller="SahipProfil" asp-action="Index"
+                                   class="btn btn-outline-secondary btn-sm @(currentController == "SahipProfil" ? "active" : "")">
+                                    Profilim
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Panel" asp-action="Profil"
+                                   class="btn btn-outline-secondary btn-sm @(currentController == "Panel" && currentAction == "Profil" ? "active" : "")">
+                                    Profilim
+                                </a>
+                            }
+                            @if (!string.IsNullOrEmpty(rolEtiketi))
+                            {
+                                <span class="badge rounded-pill text-bg-light border text-teal">@rolEtiketi</span>
+                            }
                             <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                                 @Html.AntiForgeryToken()
                                 <button type="submit" class="btn btn-outline-secondary btn-sm px-3">Çıkış Yap</button>
@@ -138,7 +161,7 @@
                         else
                         {
                             <a class="btn btn-outline-secondary btn-sm px-3" asp-controller="Account" asp-action="Login">Giriş Yap</a>
-                            <a class="btn btn-teal btn-sm px-3" asp-controller="Account" asp-action="Register">Üye Ol</a>
+                            <a class="btn btn-teal btn-sm px-3" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
                         }
                     </div>
                 </div>
@@ -189,6 +212,11 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (isAuthenticated)
+    {
+        <partial name="_AsistanPanel" />
+        <script src="~/js/asistan.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

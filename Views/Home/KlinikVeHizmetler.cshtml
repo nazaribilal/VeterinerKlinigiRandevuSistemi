@@ -1,0 +1,79 @@
+@model IReadOnlyList<VeterinerKlinigiRandevuSistemi.Models.ViewModels.Yonetim.KlinikDetayViewModel>
+@{
+    ViewData["Title"] = "Klinik ve Hizmetler";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <span class="status-pill mb-2">Hizmet Kataloğu</span>
+        <h1 class="h3 fw-bold mb-1">Klinikler ve Sunulan Hizmetler</h1>
+        <p class="text-secondary small mb-0">
+            Aktif veteriner kliniklerimizi, çalışma saatlerini ve sunulan hizmetleri inceleyebilirsiniz.
+        </p>
+    </div>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <div class="d-flex gap-2">
+            <a asp-controller="Account" asp-action="Register" class="btn btn-teal btn-sm px-3">Randevu İçin Kayıt Ol</a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-sm px-3">Giriş Yap</a>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-5 text-center">
+            <h2 class="h5 fw-bold mb-2">Henüz aktif klinik kaydı bulunmuyor</h2>
+            <p class="text-secondary mb-0">
+                Sistem yöneticisi tarafından klinikler ve hizmetler eklendiğinde burada listelenecektir.
+            </p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var klinik in Model)
+        {
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h2 class="h5 fw-bold mb-0">@klinik.Ad</h2>
+                            <span class="badge text-bg-light border text-teal">
+                                @klinik.AcilisSaati.ToString(@"hh\:mm") - @klinik.KapanisSaati.ToString(@"hh\:mm")
+                            </span>
+                        </div>
+                        <p class="small text-secondary mb-2">@klinik.Adres</p>
+                        <p class="small text-secondary mb-3">
+                            <strong>Telefon:</strong> @klinik.Telefon
+                            @if (!string.IsNullOrWhiteSpace(klinik.CalismaGunleri))
+                            {
+                                <span> &middot; <strong>Günler:</strong> @klinik.CalismaGunleri</span>
+                            }
+                        </p>
+
+                        <h3 class="h6 fw-semibold mb-2">Hizmetler</h3>
+                        @if (!klinik.Hizmetler.Any())
+                        {
+                            <p class="small text-muted mb-0">Bu klinik için henüz aktif hizmet tanımlanmamıştır.</p>
+                        }
+                        else
+                        {
+                            <ul class="list-group list-group-flush small">
+                                @foreach (var hizmet in klinik.Hizmetler)
+                                {
+                                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                        <span>@hizmet.Ad <span class="text-muted">(@hizmet.SureDakika dk)</span></span>
+                                        <span class="fw-semibold text-teal">@hizmet.Ucret.ToString("N2") TL</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

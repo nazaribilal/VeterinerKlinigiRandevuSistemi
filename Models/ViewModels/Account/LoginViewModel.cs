@@ -17,5 +17,8 @@ public class LoginViewModel
     [Display(Name = "Beni Hatırla")]
     public bool BeniHatirla { get; set; }
 
+    [Display(Name = "Giriş Türü")]
+    public string? GirisTuru { get; set; }
+
     public string? ReturnUrl { get; set; }
 }

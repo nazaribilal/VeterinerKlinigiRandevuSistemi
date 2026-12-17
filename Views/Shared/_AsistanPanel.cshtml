@@ -1,0 +1,91 @@
+@{
+    var isAdmin = User.IsInRole(Roller.Admin);
+    var isVeteriner = !isAdmin && User.IsInRole(Roller.Veteriner);
+    var rolAd = isAdmin ? "Admin" : isVeteriner ? "Veteriner" : "Üye";
+
+    string[] hazirSorular = isAdmin
+        ? [
+            "Tüm randevuları listele",
+            "Bekleyen randevuları göster",
+            "Pamuk'un aşı takvimini göster",
+            "21 Aralık için uygun randevu saatlerini göster"
+        ]
+        : isVeteriner
+            ? [
+                "Mevcut randevularımı listele",
+                "Bekleyen randevularımı göster",
+                "21 Aralık için uygun randevu saatlerini göster"
+            ]
+            : [
+                "Pamuk'un yaklaşan aşılarını göster",
+                "21 Aralık için uygun randevu saatlerini göster",
+                "Mevcut randevularımı listele",
+                "Pamuk için 21 Aralık 10:00 Genel Muayene randevusu oluştur"
+            ];
+}
+
+<button type="button"
+        class="btn btn-teal shadow asistan-fab d-inline-flex align-items-center gap-2"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#klinikAsistanPanel"
+        aria-controls="klinikAsistanPanel"
+        aria-label="AI Asistanı Aç">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+    <span>AI Asistan</span>
+</button>
+
+<div class="offcanvas offcanvas-end asistan-drawer"
+     tabindex="-1"
+     id="klinikAsistanPanel"
+     aria-labelledby="klinikAsistanBaslik">
+    <div class="offcanvas-header border-bottom bg-white">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h2 class="offcanvas-title h5 fw-bold mb-0" id="klinikAsistanBaslik">AI Asistan</h2>
+                <span class="badge rounded-pill text-bg-light border text-teal">MCP Demo · @rolAd</span>
+            </div>
+            <p class="small text-secondary mb-0 mt-1">
+                Kural tabanlı MCP Demo Asistanı &mdash; harici ücretli LLM kullanmaz; gerçek MCP araçlarını ve veritabanını çağırır.
+            </p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column p-0 bg-light">
+        <div class="p-3 border-bottom bg-white">
+            <div class="small text-secondary fw-medium mb-2">Örnek komutlar:</div>
+            <div class="d-flex flex-wrap gap-1" id="asistanHizliKomutlar">
+                @foreach (var soru in hazirSorular)
+                {
+                    <button type="button"
+                            class="btn btn-outline-secondary btn-sm text-start asistan-chip"
+                            data-asistan-komut="@soru">
+                        @soru
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="flex-grow-1 overflow-auto p-3 d-flex flex-column gap-3" id="asistanMesajAlani" aria-live="polite">
+            <div class="asistan-msg asistan-msg-bot shadow-sm">
+                <div class="small text-teal fw-semibold mb-1">MCP Demo Asistanı (@rolAd)</div>
+                <div class="small asistan-msg-text">Merhaba! Yetkiniz kapsamındaki gerçek veritabanı verileri için Türkçe komut yazabilir veya yukarıdaki örnek sorulardan birine tıklayabilirsiniz.</div>
+            </div>
+        </div>
+
+        <form id="asistanForm" class="p-3 border-top bg-white" autocomplete="off">
+            <div class="input-group">
+                <input type="text"
+                       id="asistanGirdi"
+                       class="form-control"
+                       maxlength="500"
+                       placeholder="Örn: Pamuk'un yaklaşan aşılarını göster"
+                       aria-label="Asistan mesajı"
+                       required />
+                <button type="submit" class="btn btn-teal px-3 fw-semibold" id="asistanGonderBtn">Gönder</button>
+            </div>
+        </form>
+    </div>
+</div>

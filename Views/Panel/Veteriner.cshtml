@@ -5,11 +5,18 @@
 
 <div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body p-4 p-md-5">
-        <span class="status-pill mb-2">Yetki: Veteriner / Admin</span>
-        <h1 class="h3 fw-bold mb-2">Veteriner Paneli</h1>
-        <p class="text-secondary mb-3">
-            Hoş geldiniz, <strong>@Model.AdSoyad</strong> (@Model.Eposta).
-        </p>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-3">
+            <div>
+                <span class="status-pill mb-2">Yetki: Veteriner / Admin</span>
+                <h1 class="h3 fw-bold mb-2">Veteriner Paneli</h1>
+                <p class="text-secondary mb-0">
+                    Hoş geldiniz, <strong>@Model.AdSoyad</strong> (@Model.Eposta).
+                </p>
+            </div>
+            <button type="button" class="btn btn-teal btn-sm px-3" data-bs-toggle="offcanvas" data-bs-target="#klinikAsistanPanel">
+                AI Asistan
+            </button>
+        </div>
 
         <div class="border rounded-3 p-3 bg-light small text-secondary mb-0">
             <strong>Veteriner Profil Bağlantısı:</strong>

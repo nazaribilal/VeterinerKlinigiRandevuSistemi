@@ -1,23 +1,64 @@
 @model LoginViewModel
 @{
     ViewData["Title"] = "Giriş Yap";
+    var seciliTur = string.IsNullOrWhiteSpace(Model.GirisTuru) ? Roller.Uye : Model.GirisTuru;
+    var uyeSecili = string.Equals(seciliTur, Roller.Uye, StringComparison.Ordinal);
+    var veterinerSecili = string.Equals(seciliTur, Roller.Veteriner, StringComparison.Ordinal);
+    var adminSecili = string.Equals(seciliTur, Roller.Admin, StringComparison.Ordinal);
 }
 
 <div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
+    <div class="col-md-8 col-lg-5">
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body p-4 p-md-5">
                 <div class="mb-4">
                     <span class="status-pill mb-2">Güvenli Oturum</span>
                     <h1 class="h3 fw-bold mb-1">Sisteme Giriş Yap</h1>
                     <p class="text-secondary small mb-0">
-                        Devam etmek için kayıtlı e-posta adresiniz ve şifrenizle oturum açın.
+                        Devam etmek için hesap türünüzü seçip kayıtlı e-posta adresiniz ve şifrenizle oturum açın.
                     </p>
+                </div>
+
+                <div class="btn-group w-100 mb-3" role="group" aria-label="Giriş türü seçimi" id="girisTuruSecimi">
+                    <button type="button"
+                            class="btn @(uyeSecili ? "btn-teal" : "btn-outline-secondary") btn-sm py-2 fw-semibold"
+                            data-giris-turu="@Roller.Uye"
+                            aria-pressed="@(uyeSecili ? "true" : "false")">
+                        Üye Girişi
+                    </button>
+                    <button type="button"
+                            class="btn @(veterinerSecili ? "btn-teal" : "btn-outline-secondary") btn-sm py-2 fw-semibold"
+                            data-giris-turu="@Roller.Veteriner"
+                            aria-pressed="@(veterinerSecili ? "true" : "false")">
+                        Veteriner Girişi
+                    </button>
+                    <button type="button"
+                            class="btn @(adminSecili ? "btn-teal" : "btn-outline-secondary") btn-sm py-2 fw-semibold"
+                            data-giris-turu="@Roller.Admin"
+                            aria-pressed="@(adminSecili ? "true" : "false")">
+                        Admin Girişi
+                    </button>
+                </div>
+
+                <div class="alert alert-light border small text-secondary py-2 px-3 mb-4" id="girisTuruBilgi">
+                    @if (uyeSecili)
+                    {
+                        <span><strong>Üye Girişi:</strong> Evcil hayvan, aşı takvimi ve randevu işlemleriniz için oturum açın.</span>
+                    }
+                    else if (veterinerSecili)
+                    {
+                        <span><strong>Veteriner Girişi:</strong> Randevularınızı ve çalışma saatlerinizi yönetmek için hekim hesabınızla oturum açın.</span>
+                    }
+                    else
+                    {
+                        <span><strong>Admin Girişi:</strong> Yalnızca yetkili sistem yöneticileri için klinik ve kullanıcı yönetim girişi.</span>
+                    }
                 </div>
 
                 <form asp-action="Login" method="post" novalidate>
                     @Html.AntiForgeryToken()
                     <input asp-for="ReturnUrl" type="hidden" />
+                    <input asp-for="GirisTuru" type="hidden" id="GirisTuruInput" value="@seciliTur" />
 
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
 
@@ -39,15 +80,19 @@
                     </div>
 
                     <div class="d-grid">
-                        <button type="submit" class="btn btn-teal py-2 fw-semibold">Giriş Yap</button>
+                        <button type="submit" class="btn btn-teal py-2 fw-semibold" id="girisButonu">
+                            @(uyeSecili ? "Üye Olarak Giriş Yap" : veterinerSecili ? "Veteriner Olarak Giriş Yap" : "Admin Olarak Giriş Yap")
+                        </button>
                     </div>
                 </form>
 
-                <hr class="my-4" />
-                <p class="text-center text-secondary small mb-0">
-                    Henüz üye değil misiniz?
-                    <a asp-action="Register" class="text-teal fw-semibold text-decoration-none">Üye Ol</a>
-                </p>
+                <div id="uyeKayitAlani" class="@(uyeSecili ? "" : "d-none")">
+                    <hr class="my-4" />
+                    <p class="text-center text-secondary small mb-0">
+                        Henüz üye değil misiniz?
+                        <a asp-action="Register" class="text-teal fw-semibold text-decoration-none">Üye Ol</a>
+                    </p>
+                </div>
             </div>
         </div>
     </div>
@@ -55,4 +100,47 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const butonlar = document.querySelectorAll('#girisTuruSecimi button[data-giris-turu]');
+            const gizliInput = document.getElementById('GirisTuruInput');
+            const bilgiKutusu = document.getElementById('girisTuruBilgi');
+            const girisButonu = document.getElementById('girisButonu');
+            const uyeKayitAlani = document.getElementById('uyeKayitAlani');
+
+            const aciklamalar = {
+                '@Roller.Uye': '<strong>Üye Girişi:</strong> Evcil hayvan, aşı takvimi ve randevu işlemleriniz için oturum açın.',
+                '@Roller.Veteriner': '<strong>Veteriner Girişi:</strong> Randevularınızı ve çalışma saatlerinizi yönetmek için hekim hesabınızla oturum açın.',
+                '@Roller.Admin': '<strong>Admin Girişi:</strong> Yalnızca yetkili sistem yöneticileri için klinik ve kullanıcı yönetim girişi.'
+            };
+
+            const butonMetinleri = {
+                '@Roller.Uye': 'Üye Olarak Giriş Yap',
+                '@Roller.Veteriner': 'Veteriner Olarak Giriş Yap',
+                '@Roller.Admin': 'Admin Olarak Giriş Yap'
+            };
+
+            butonlar.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const tur = btn.getAttribute('data-giris-turu');
+                    gizliInput.value = tur;
+
+                    butonlar.forEach(function (diger) {
+                        const aktif = diger === btn;
+                        diger.classList.toggle('btn-teal', aktif);
+                        diger.classList.toggle('btn-outline-secondary', !aktif);
+                        diger.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+                    });
+
+                    if (aciklamalar[tur]) {
+                        bilgiKutusu.innerHTML = aciklamalar[tur];
+                    }
+                    if (butonMetinleri[tur]) {
+                        girisButonu.textContent = butonMetinleri[tur];
+                    }
+                    uyeKayitAlani.classList.toggle('d-none', tur !== '@Roller.Uye');
+                });
+            });
+        })();
+    </script>
 }

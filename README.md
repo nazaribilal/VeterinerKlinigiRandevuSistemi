@@ -52,6 +52,13 @@ hedeflenmektedir.
    ```
 4. Uygulama yerelde açıldığında MVC arayüzüne `/` adresinden, Development ortamında Swagger UI arayüzüne `/swagger` adresinden erişebilirsiniz.
 
+## Kullanıcı, Rol ve Şifre Yönetimi
+
+- **Rol Bazlı Giriş (`/Account/Login`):** Giriş ekranında **Üye Girişi**, **Veteriner Girişi** ve **Admin Girişi** seçenekleri bulunur. Seçilen giriş türü sunucu tarafında kullanıcının gerçek ASP.NET Core Identity rolüyle doğrulanır; yanlış giriş türü seçimi yetki yükseltmez ve oturum açmaz. Üye kayıt bağlantısı (`/Account/Register`) yalnızca Üye Girişi bölümünde gösterilir ve her zaman `Uye` rolü atar.
+- **Role Göre Navigasyon:** Anonim, Üye, Veteriner ve Admin kullanıcıları yalnızca kendi rollerine uygun menü bağlantılarını görür; gerçek erişim denetimi Controller/Action `[Authorize]` politikalarıyla uygulanır.
+- **Admin Kullanıcı Yönetimi (`/KullaniciYonetimi`):** Yalnızca `Admin` rolüne açıktır. Yeni Üye, Veteriner (`KullaniciId` bağlantısı ve uzmanlık atamalarıyla atomik) ve Admin hesabı oluşturma, rol güncelleme, hesap pasifleştirme/aktifleştirme, tek seferlik geçici şifre oluşturma (`Cache-Control: no-store`) ve güvenli silme işlemlerini destekler. Mevcut parolalar hiçbir zaman görüntülenmez; son aktif Admin hesabının silinmesi, pasifleştirilmesi veya Admin rolünün kaldırılması engellenir.
+- **Şifre Değiştirme (`/Account/ChangePassword`):** Giriş yapmış Üye, Veteriner ve Admin kullanıcıları mevcut şifrelerini doğrulayarak ASP.NET Core Identity `ChangePasswordAsync` üzerinden yalnızca kendi şifrelerini değiştirebilir.
+
 ## Veritabanı Modeli (ER Diyagramı)
 
 Uygulama, ASP.NET Core Identity tabloları (`AspNetUsers`, `AspNetRoles`, `AspNetUserTokens` vb.) ile birlikte 12 domain tablosunu EF Core Code First yaklaşımıyla yönetir. Geçmiş randevu, aşı ve muayene kayıtlarının yanlışlıkla silinmemesi için kritik ilişkilerde `Restrict` silme davranışı ve eşzamanlı randevu güvenliği için filtrelenmiş benzersiz indeks + `sp_getapplock` kullanılır.
@@ -267,4 +274,15 @@ Uygulama, yapay zekâ asistanlarının ve MCP istemcilerinin (MCP Inspector, VS 
 }
 ```
 
+### Uygulama İçi AI Asistan (MCP Demo Arayüzü)
+
+Uygulama, harici ücretli bir LLM aboneliğine ihtiyaç duymadan oturum açmış kullanıcıların (Üye, Veteriner, Admin) kendi panellerinden doğrudan MCP araçlarını Türkçe komutlarla deneyebilmesi için uygulama içi **AI Asistan** sohbet paneli sunar.
+
+- **Şeffaflık:** Arayüzde açıkça belirtildiği gibi harici bir ücretli yapay zekâ modeli kullanmaz; kural tabanlı Türkçe komut çözümleyici (`IAsistanServisi` / `AsistanServisi`) ile sunucudaki mevcut 4 MCP aracını (`VeterinerKlinigiMcpTools`) ve gerçek SQL Server veritabanını çağırır.
+- **Erişim:** Üye, Veteriner ve Admin panellerindeki **AI Asistan** butonundan veya ekranın sağ alt köşesindeki yüzen **AI Asistan** butonundan mobil ve masaüstünde açılabilir.
+- **Güvenlik Mimarisi:**
+  - Frontend / JavaScript tarafında hiçbir MCP Bearer token veya gizli anahtar tutulmaz.
+  - Sohbet uçları (`POST /api/asistan/mesaj` ve `POST /api/asistan/randevu-onayla`) Cookie Authentication + `X-CSRF-TOKEN` (`[ValidateAntiForgeryToken]`) ile korunur; anonim istekler `401` döner.
+  - Sunucu tarafında kullanıcının canlı Identity durumu (kilit kontrolü dahil) ve rolleri veritabanından doğrulanarak mevcut MCP araçlarının kendi rol/IDOR kuralları aynen işletilir.
+  - Yazma işlemi (`randevu_olustur`) sohbet mesajıyla doğrudan çalıştırılmaz; yalnızca `Uye` rolü için önce uygunluk doğrulanarak bir **onay kartı** gösterilir ve kullanıcı **"Onayla ve Randevuyu Oluştur"** butonuna açıkça tıkladığında kayıt oluşturulur. Admin ve Veteriner kullanıcıları yazma aracını çalıştıramaz.
 
